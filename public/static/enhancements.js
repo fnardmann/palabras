@@ -4,23 +4,63 @@ let draftGeneration=0;
 let translationAbort=null;
 function invalidateTranslation(){draftGeneration++;translationAbort?.abort();translationAbort=null;}
 function cleanTranslation(text){return text.replace(/&(?:amp|quot|apos|lt|gt|#39|#x27);/g,x=>({'&amp;':'&','&quot;':'"','&apos;':"'",'&lt;':'<','&gt;':'>','&#39;':"'",'&#x27;':"'"})[x]).trim();}
-async function translatePhrase(text,source,signal){
- const target=source==='es'?'de':'es';
- if(!['es','de'].includes(source)||!text.trim())throw Error('Ungültige Eingabe.');
- if(new TextEncoder().encode(text).length>500)throw Error('Bitte kürzere Phrasen übersetzen (maximal 500 UTF-8-Bytes).');
- const key=source+':'+text;
- if(translationCache.has(key))return translationCache.get(key);
+const basicTranslations={
+ es:{'hola':'Hallo','adiós':'Tschüss','gracias':'Danke','muchas gracias':'Vielen Dank','por favor':'Bitte','buenos días':'Guten Morgen','buenas tardes':'Guten Tag','buenas noches':'Gute Nacht','hasta luego':'Bis später','¿cómo estás?':'Wie geht es dir?','cómo estás':'Wie geht es dir?','sí':'Ja','no':'Nein'},
+ de:{'hallo':'Hola','tschüss':'Adiós','danke':'Gracias','vielen dank':'Muchas gracias','bitte':'Por favor','guten morgen':'Buenos días','guten tag':'Buenas tardes','gute nacht':'Buenas noches','bis später':'Hasta luego','wie geht es dir?':'¿Cómo estás?','wie geht es dir':'¿Cómo estás?','ja':'Sí','nein':'No'}
+};
+function normalizeTranslation(text){return text.normalize('NFC').trim().toLocaleLowerCase().replace(/[\s]+/g,' ');}
+function validTranslation(text){return typeof text==='string'&&!!text.trim()&&text.length<=500&&!/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR/i.test(text);}
+async function translationRequest(url,signal){
+ const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+ if(!response.ok)throw Error('HTTP '+response.status);
+ return response.json();
+}
+async function googleTranslation(text,source,target,signal){
+ const url=new URL('https://translate.googleapis.com/translate_a/single');
+ url.search=new URLSearchParams({client:'gtx',sl:source,tl:target,dt:'t',q:text});
+ const result=await translationRequest(url,signal);
+ if(!Array.isArray(result?.[0]))throw Error('Ungültige Übersetzungsantwort.');
+ const output=result[0].map(part=>Array.isArray(part)&&typeof part[0]==='string'?part[0]:'').join('').trim();
+ if(!validTranslation(output))throw Error('Ungültige Übersetzung.');
+ return output;
+}
+async function myMemoryTranslation(text,source,target,signal){
  const url=new URL('https://api.mymemory.translated.net/get');
  url.search=new URLSearchParams({q:text,langpair:source+'|'+target,mt:'1'});
- const response=await fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
- if(!response.ok)throw Error('Übersetzungsdienst momentan nicht verfügbar (HTTP '+response.status+').');
- const result=await response.json();
- const output=result.responseData?.translatedText;
- if(Number(result.responseStatus)!==200||result.quotaFinished||typeof output!=='string'||!output.trim()||/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID LANGUAGE PAIR/i.test(output))throw Error('Übersetzung momentan nicht verfügbar oder Tageslimit erreicht.');
- const cleaned=cleanTranslation(output);
- if(!cleaned||cleaned.length>500)throw Error('Übersetzung ist leer oder zu lang.');
- translationCache.set(key,cleaned);if(translationCache.size>100)translationCache.delete(translationCache.keys().next().value);
- return cleaned;
+ const result=await translationRequest(url,signal);
+ if(Number(result.responseStatus)!==200||result.quotaFinished)throw Error('Übersetzungsdienst nicht verfügbar.');
+ // Do not blindly use responseData: community matches can contain the wrong language.
+ const languageMatches=(value,code)=>typeof value==='string'&&value.toLowerCase().split(/[-_]/)[0]===code;
+ const candidates=(Array.isArray(result.matches)?result.matches:[]).filter(m=>
+   m['created-by']==='MT!'&&languageMatches(m.source,source)&&languageMatches(m.target,target)&&
+   typeof m.segment==='string'&&normalizeTranslation(m.segment)===normalizeTranslation(text)&&validTranslation(m.translation));
+ if(!candidates.length)throw Error('Keine verlässliche maschinelle Übersetzung gefunden.');
+ return cleanTranslation(candidates[0].translation);
+}
+async function translatePhrase(text,source,signal){
+ if(!['es','de'].includes(source)||!text.trim())throw Error('Ungültige Eingabe.');
+ if(new TextEncoder().encode(text).length>500)throw Error('Bitte kürzere Phrasen übersetzen (maximal 500 UTF-8-Bytes).');
+ const target=source==='es'?'de':'es', normalized=normalizeTranslation(text), key=source+':'+text;
+ const local=basicTranslations[source];
+ if(Object.prototype.hasOwnProperty.call(local,normalized))return local[normalized];
+ if(translationCache.has(key))return translationCache.get(key);
+ let output;
+ try{
+  const child=new AbortController();
+  const abort=()=>child.abort();
+  signal?.addEventListener('abort',abort,{once:true});
+  if(signal?.aborted)child.abort();
+  const timeout=setTimeout(abort,4500);
+  try{output=await googleTranslation(text,source,target,child.signal);}
+  finally{clearTimeout(timeout);signal?.removeEventListener('abort',abort);}
+ }catch(e){
+  if(signal?.aborted)throw e;
+  try{output=await myMemoryTranslation(text,source,target,signal);}
+  catch(fallbackError){if(signal?.aborted)throw fallbackError;throw Error('Keine verlässliche automatische Übersetzung verfügbar.');}
+ }
+ if(!validTranslation(output))throw Error('Keine verlässliche automatische Übersetzung verfügbar.');
+ translationCache.set(key,output);if(translationCache.size>100)translationCache.delete(translationCache.keys().next().value);
+ return output;
 }
 function clearAlternatives(field){document.getElementById(field.id+'-alternatives')?.replaceChildren();}
 function showAlternatives(field,alternatives,onSelect){
