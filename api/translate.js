@@ -27,11 +27,12 @@ module.exports=async function handler(req,res){
  const ip=String(req.headers['x-vercel-forwarded-for']||req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim();
  if(!allowed(ip)){res.setHeader('Retry-After','60');return res.status(429).json({error:'Zu viele Anfragen. Bitte in einer Minute erneut versuchen.'});}
  try{
-  const response=await fetch('https://api-free.deepl.com/v2/translate',{
+  const request=formality=>fetch('https://api-free.deepl.com/v2/translate',{
    method:'POST',headers:{Authorization:'DeepL-Auth-Key '+key,'Content-Type':'application/json'},
-   body:JSON.stringify({text:[text],source_lang:source.toUpperCase(),target_lang:source==='es'?'DE':'ES'}),
-   signal:AbortSignal.timeout(9000),redirect:'error'
+   body:JSON.stringify({text:[text],source_lang:source.toUpperCase(),target_lang:source==='es'?'DE':'ES',formality}),
+   signal:AbortSignal.timeout(formality==='default'?5000:3500),redirect:'error'
   });
+  const response=await request('default');
   if(!response.ok){
    if(response.status===456)return res.status(429).json({error:'Das kostenlose DeepL-Kontingent ist erschöpft.'});
    if(response.status===429)return res.status(429).json({error:'DeepL erhält zu viele Anfragen. Bitte erneut versuchen.'});
@@ -41,6 +42,14 @@ module.exports=async function handler(req,res){
   const result=await response.json();
   const translation=result.translations?.[0]?.text;
   if(typeof translation!=='string'||!translation.trim()||translation.length>500)return res.status(502).json({error:'Ungültige Übersetzung von DeepL.'});
-  return res.status(200).json({translation:translation.trim()});
+  // Request optional formality variants in parallel, retaining the primary on failure.
+  const variants=await Promise.allSettled([['prefer_less','Informell'],['prefer_more','Formell']].map(async ([formality,label])=>{
+   const r=await request(formality);if(!r.ok)return null;
+   const t=(await r.json()).translations?.[0]?.text;
+   return typeof t==='string'&&t.trim()&&t.length<=500?{text:t.trim(),label}:null;
+  }));
+  const seen=new Set([translation.trim()]);const alternatives=[];
+  for(const v of variants){const option=v.status==='fulfilled'?v.value:null;if(option&&!seen.has(option.text)){seen.add(option.text);alternatives.push(option);}}
+  return res.status(200).json({translation:translation.trim(),alternatives});
  }catch{return res.status(502).json({error:'DeepL momentan nicht erreichbar.'});}
 };

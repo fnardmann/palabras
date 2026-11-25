@@ -10,21 +10,28 @@ async function run(button,fn){if(button.disabled)return;button.disabled=true;try
 function speak(text,language){if(!text||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang(language);u.rate=.87;window.speechSynthesis.speak(u);}
 function stopSpeech(){if(state.recognition){state.recognition.abort();state.recognition=null;}if('speechSynthesis'in window)window.speechSynthesis.cancel();}
 function dictate(button,field,language,onResult){return improvedDictate(button,field,language,onResult);}
-function selectTab(tab){stopSpeech();for(const t of tabs){$(t).hidden=t!==tab;document.querySelector(`[data-tab="${t}"]`).classList.toggle('active',t===tab);}status();if(tab==='library')loadEntries().catch(e=>status(e.message,true));refresh().catch(e=>status(e.message,true));}
+function selectTab(tab){stopSpeech();resetDraftRequest();document.body.classList.toggle('adding',tab==='add');for(const t of tabs){$(t).hidden=t!==tab;document.querySelector(`[data-tab="${t}"]`).classList.toggle('active',t===tab);}status();if(tab==='add'){syncSave();scheduleTranslation();}if(tab==='library')loadEntries().catch(e=>status(e.message,true));refresh().catch(e=>status(e.message,true));}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function refresh(){const s=await api('/stats');$('total').textContent=s.total;$('due-count').textContent=s.directions['de-es'].due;$('mature').textContent=s.directions['de-es'].mature;}
-function clearForm(){resetDraftRequest();clearAlternatives($('source'));state.edit=null;state.original='';$('source').value='';$('entry-form').reset();$('original').textContent='';$('draft-title').textContent='Karte bearbeiten';}
-function fillForm(entry){$('es').value=entry.es;$('de').value=entry.de;$('note').value=entry.note||'';state.original=entry.original||'';$('original').textContent=state.original?'Ursprüngliche Eingabe: '+state.original:'';}
-$('clear').onclick=clearForm;
-$('say-es').onclick=()=>speak($('es').value,'es');
-async function generate(){return generateTranslated();}
-$('generate').onclick=generate;
-$('mic-add').onclick=()=>dictate($('mic-add'),$('source'),$('language').value,generate);
-$('entry-form').onsubmit=e=>{e.preventDefault();resetDraftRequest();run(e.submitter,async()=>{const item={es:$('es').value,de:$('de').value,note:$('note').value,original:state.original};await api('/entries'+(state.edit?'/'+state.edit:''),state.edit?'PUT':'POST',item);clearForm();await refresh();status('Karte gespeichert.');});};
+function clearForm(){stopSpeech();resetDraftRequest();clearAlternatives($('source'));state.edit=null;state.original='';$('entry-form').reset();$('note-details').open=false;$('draft-title').textContent='Neue Karte';syncSave();}
+function fillForm(entry){resetDraftRequest();$('language').value='es';syncLanguages();$('source').value=entry.es;$('target').value=entry.de;$('note').value=entry.note||'';$('note-details').open=!!entry.note;state.original=entry.original||'';syncSave();}
+$('clear').onclick=()=>{clearForm();status();};
+$('say-es').onclick=()=>speak($('language').value==='es'?$('source').value:$('target').value,'es');
+$('generate').onclick=()=>generateTranslated(true);
+$('mic-add').onclick=()=>dictate($('mic-add'),$('source'),$('language').value,()=>generateTranslated());
+$('entry-form').onsubmit=async e=>{
+ e.preventDefault();if(state.saving||state.recognition)return;
+ const source=$('source').value.trim(),target=$('target').value.trim(),language=$('language').value;
+ if(!source||!target)return;
+ resetDraftRequest();state.saving=true;syncSave();status();
+ try{const item={es:language==='es'?source:target,de:language==='de'?source:target,note:$('note').value,original:state.original||source};await api('/entries'+(state.edit?'/'+state.edit:''),state.edit?'PUT':'POST',item);clearForm();await refresh();status('Karte gespeichert.');}
+ catch(err){status(err.message,true);}
+ finally{state.saving=false;syncSave();}
+};
 async function loadEntries(){state.entries=await api('/entries');renderEntries();}
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
 function action(label,fn,title){const b=node('button',label,'quiet');b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b;}
-function renderEntries(){const filter=$('search').value.toLocaleLowerCase();const items=state.entries.filter(x=>[x.es,x.de,x.note].join(' ').toLocaleLowerCase().includes(filter));const root=$('entries');root.replaceChildren();if(!items.length){root.append(node('p',filter?'Keine Treffer.':'Noch keine Karten.','empty'));return;}for(const item of items){const el=node('article','','entry');const row=node('div','','sectionline');const words=node('div','','words');words.append(node('strong',item.es),node('span',item.de));const buttons=node('div','','actions');buttons.append(action('🔊',()=>speak(item.es,'es'),'Vorlesen'),action('✎',()=>{selectTab('add');state.edit=item.id;fillForm(item);$('source').value=item.original||item.es;$('draft-title').textContent='Karte ändern';},'Bearbeiten'),action('×',()=>{if(confirm('Karte und ihren Lernfortschritt wirklich löschen?'))run(buttons.querySelector('button:last-child'),async()=>{await api('/entries/'+item.id,'DELETE');await loadEntries();await refresh();});},'Löschen'));row.append(words,buttons);el.append(row);if(item.note)el.append(node('p',item.note,'subtle'));root.append(el);}}
+function renderEntries(){const filter=$('search').value.toLocaleLowerCase();const items=state.entries.filter(x=>[x.es,x.de,x.note].join(' ').toLocaleLowerCase().includes(filter));const root=$('entries');root.replaceChildren();if(!items.length){root.append(node('p',filter?'Keine Treffer.':'Noch keine Karten.','empty'));return;}for(const item of items){const el=node('article','','entry');const row=node('div','','sectionline');const words=node('div','','words');words.append(node('strong',item.es),node('span',item.de));const buttons=node('div','','actions');buttons.append(action('🔊',()=>speak(item.es,'es'),'Vorlesen'),action('✎',()=>{selectTab('add');state.edit=item.id;fillForm(item);$('draft-title').textContent='Karte ändern';},'Bearbeiten'),action('×',()=>{if(confirm('Karte und ihren Lernfortschritt wirklich löschen?'))run(buttons.querySelector('button:last-child'),async()=>{await api('/entries/'+item.id,'DELETE');await loadEntries();await refresh();});},'Löschen'));row.append(words,buttons);el.append(row);if(item.note)el.append(node('p',item.note,'subtle'));root.append(el);}}
 $('search').oninput=renderEntries;
 function current(){return state.queue[state.index];}
 function questionLang(){return state.direction==='de-es'?'de':'es';}
