@@ -1,4 +1,4 @@
-# Palabras v0.2 — Local First
+# Palabras v0.3 — Local First
 Statische PWA, keine Server-Datenbank und keine Build-Abhängigkeiten.
 
 ## Lokal
@@ -10,4 +10,4 @@ Privates GitHub-Repo mit diesem Verzeichnis erstellen. In Vercel importieren, Fr
 ## Daten
 IndexedDB speichert Karten, Lernfortschritt je Richtung und Bewertungsverlauf. JSON-Export enthält alle Daten; Import unterstützt v0.1 JSON sowie v0.2 JSON. CSV: Kopfzeile `spanisch,deutsch,notiz` (Komma, UTF-8); Lernfortschritt wird nicht in CSV exportiert. Import ergänzt fehlende Karten, vorhandene Dubletten bleiben unverändert. Für vollständige Wiederherstellung in einem leeren Browser importieren. Browserdaten sind an Origin und Browserprofil gebunden; regelmäßig JSON sichern. Dauerhafter Speicher kann angefragt werden, ist aber nicht garantiert.
 
-Service Worker hält die App nach erfolgreicher Erstinstallation offline verfügbar. Spracherkennung kann Internet benötigen und ist browserabhängig. Android: Chrome → Zum Startbildschirm hinzufügen. Wiederholungsintervalle: 1, 3, 7, 14, 30, 90 Tage. KI-Funktionen sind in dieser rein statischen Version noch nicht enthalten; Übersetzung manuell, Antworten per Textvergleich plus Selbstbewertung. Keine API-Schlüssel im Frontend speichern.
+Service Worker hält die App nach erfolgreicher Erstinstallation offline verfügbar. Spracherkennung kann Internet benötigen und ist browserabhängig. Android: Chrome → Zum Startbildschirm hinzufügen. Wiederholungsintervalle: 1, 3, 7, 14, 30, 90 Tage. Automatische ES↔DE-Übersetzung über die kostenlose MyMemory-API (Internet, Anbieterlimits; Text wird extern verarbeitet). Übersetzung bleibt editierbar und kann abgeschaltet werden. Verbesserte Browser-Spracherkennung mit Live-Text, bis zu fünf Alternativen und Auswahl von Spanien/Mexiko. Keine akustische Aussprachebewertung; Antworten per Textvergleich plus Selbstbewertung. Keine API-Schlüssel im Frontend speichern.
