@@ -68,3 +68,31 @@ body.studying .metrics{display:none}body.studying nav{margin-top:10px}body.study
 body.studying #learn{padding:12px 14px}
 @media(max-width:360px){nav button{gap:3px;font-size:11px}nav button svg{width:14px}main,body.adding main{padding-left:10px;padding-right:10px}.metrics div,.metrics .metric,body.adding .metrics div{padding:8px 6px}}
 @media(min-width:700px){main,body.adding main{padding:26px 24px 40px}body.adding main,body.studying main{padding-bottom:100px}.panel,#add,#learn{padding:22px}body.studying #learn{padding:20px}}
+
+/* v0.7: compact, game-like study UI */
+.header-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.streak-pill{font-size:13px;font-weight:800;white-space:nowrap;color:#a55418;background:#fff0d9;border:1px solid #f1d7af;border-radius:99px;padding:4px 10px}
+.game-dashboard{background:#f2f7ee;border:1px solid #dfe9d9;border-radius:14px;padding:12px;margin:12px 0}
+.game-dashboard-head{display:flex;justify-content:space-between;gap:12px}.game-dashboard-head>div:last-child{text-align:right}
+.game-dashboard-head strong{display:block;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums}
+.goal-track{height:9px;margin:10px 0 5px}.goal-track div{border-radius:8px}
+#goal-message{letter-spacing:0;font-size:11px}
+.session-track{height:10px;border-radius:99px;margin:4px 0 7px}.session-track div{border-radius:99px;background:#26935a}
+.game-score{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;margin:0 0 9px;color:#17634d}
+#session-combo{color:#a55418}
+#mic-answer{min-width:72px;min-height:64px;border:2px solid #c5dfca;box-shadow:0 3px 0 #c5dfca}
+#mic-answer svg{width:26px;height:26px}#mic-answer.listening{box-shadow:0 3px 0 #e7b6a4}
+#reveal-answer{display:block;margin:4px auto 0;padding:4px 8px;min-height:32px;font-size:12px;color:var(--muted)}
+body.reviewed #reveal-answer{display:none}
+#feedback.correct{background:#e8f6df;border-color:#c8e7b8}#feedback.incorrect{background:#fff0e8;border-color:#f1d0be}
+#feedback #verdict{font-size:20px;font-weight:800}
+#continue-actions{display:grid;gap:0}#continue-study{min-height:48px;font-weight:800}
+#continue-study.retry{background:#a54c32}
+#change-rating{font-size:12px;min-height:30px;padding:3px;color:var(--muted)}
+#done.game-complete{padding:18px 4px 10px;color:var(--ink)}.game-complete h2{margin:2px 0 5px;font-size:25px}.game-complete .game-finish-icon{font-size:38px;line-height:1.2}
+.finish-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0 8px}.finish-grid>div{border:1px solid var(--line);border-radius:12px;padding:9px 3px;background:#f2f7ee}.finish-grid strong{display:block;font-size:23px;line-height:1.2}.finish-grid small{font-size:10px;letter-spacing:0}
+body.studying main{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+body.studying header .pill{display:none}body.studying h1{font-size:30px}
+body.studying nav{margin-top:7px;margin-bottom:8px}body.studying nav button{min-height:36px;padding:4px 3px}
+body.reviewed #answer{height:38px}body.reviewed #feedback{margin-top:6px}
+@media(min-width:700px){body.studying main{padding-bottom:145px}}
