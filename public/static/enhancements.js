@@ -43,7 +43,7 @@ function improvedDictate(button,field,language,onResult){
  };
  rec.onerror=e=>{failed=true;if(state.recognition!==rec)return;const messages={'not-allowed':'Mikrofonzugriff verweigert. Erlaube das Mikrofon in Chrome.','no-speech':'Keine Sprache erkannt. Sprich etwas näher am Mikrofon.','network':'Spracherkennungsdienst nicht erreichbar. Prüfe deine Internetverbindung.','audio-capture':'Kein Mikrofon verfügbar.','aborted':'Aufnahme abgebrochen.'};status(messages[e.error]||'Spracherkennung: '+e.error,true);};
  rec.onend=()=>{
-  button.classList.remove('listening');button.setAttribute('aria-pressed','false');if(state.recognition!==rec)return;state.recognition=null;if(field.id==='source')syncSave();
+  if(state.recognition!==rec)return;button.classList.remove('listening');button.setAttribute('aria-pressed','false');state.recognition=null;if(field.id==='source')syncSave();
   const finalText=finalParts.join(' ').trim();
   if(!finalText){field.value=heard||previous;if(field.id==='source'&&field.value!==previous)field.dispatchEvent(new Event('input'));if(!failed)status(heard?'Vorläufiger Text. Bitte prüfen und manuell übernehmen.':'Keine Sprache erkannt. Bitte erneut versuchen.',true);return;}
   field.value=finalText;field.dispatchEvent(new Event('input'));
@@ -53,7 +53,7 @@ function improvedDictate(button,field,language,onResult){
   if(failed||uncertain||(isAnswer&&hypotheses.some(x=>x.trim()!==finalText))){
     status('Bitte erkannten Text prüfen oder eine andere Variante wählen.');return;
   }
-  status('Diktat übernommen.');onResult?.();
+  status('Diktat übernommen.');if(isAnswer&&rec.manualCheck)checkAnswer();else onResult?.();
  };
  try{rec.start();}catch(e){state.recognition=null;if(field.id==='source')syncSave();button.classList.remove('listening');button.setAttribute('aria-pressed','false');status(e.message,true);}
 }
