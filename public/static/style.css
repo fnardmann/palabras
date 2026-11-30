@@ -157,3 +157,6 @@ body.reviewed main{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
 body.reviewed:has(#rating-actions:not([hidden])) main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}
 @media(max-height:650px){.flashcard{min-height:185px}.flashcard-stack{margin-bottom:18px}.voice-controls{gap:6px;margin-bottom:7px}#answer-area #mic-answer{width:64px;height:64px;min-height:64px}.game-score{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.flashcard.card-enter,.flashcard #feedback,#answer-area #mic-answer.listening{animation:none}.session-track div{transition:none}}
+
+/* Compact speech toggle remains accessible during focus mode. */
+#session-voice-setting{font-size:12px;color:var(--muted);justify-content:flex-end;margin:-8px 0 12px;gap:6px;min-height:24px}#session-voice-setting input{width:16px;height:16px;margin:0}#learn-setup>label.check{margin:10px 0 4px}
