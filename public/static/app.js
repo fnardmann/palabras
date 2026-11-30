@@ -96,6 +96,22 @@ $('export-csv').onclick=()=>run($('export-csv'),exportCSV);
 $('import-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const r=await importFile(file);await loadEntries();await refresh();status(`${r.added} importiert, ${r.skipped} Dubletten übersprungen.`);}catch(err){status(err.message,true);}finally{e.target.value='';}};
 $('persist').onclick=()=>run($('persist'),async()=>{const ok=await navigator.storage?.persist?.();status(ok?'Dauerhafter Speicher genehmigt. Backups weiterhin empfohlen.':'Browser hat dauerhaften Speicher nicht genehmigt. Bitte regelmäßig exportieren.');});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(console.warn);
+function initVoicePreference(){
+ const controls=[$('auto-read'),$('session-auto-read')];
+ const key='palabras.autoRead';
+ let enabled=false;
+ try{enabled=localStorage.getItem(key)==='true';}catch{}
+ for(const control of controls){
+  control.checked=enabled;
+  control.addEventListener('change',()=>{
+   enabled=control.checked;
+   for(const other of controls)other.checked=enabled;
+   try{localStorage.setItem(key,String(enabled));}catch{}
+   if(!enabled&&'speechSynthesis' in window)window.speechSynthesis.cancel();
+  });
+ }
+}
+initVoicePreference();
 initEnhancements();
 init();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh().catch(()=>{});});
