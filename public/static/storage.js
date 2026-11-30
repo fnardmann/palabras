@@ -9,10 +9,24 @@ async function tx(mode,fn){const db=await database;return new Promise((resolve,r
 const all=()=>tx('readonly',a=>a);
 function validate(x){if(!x||typeof x.es!=='string'||typeof x.de!=='string'||!norm(x.es)||!norm(x.de)||x.es.length>500||x.de.length>500)throw Error('Ungültige Karte: Spanisch und Deutsch erforderlich.');return {es:x.es.trim(),de:x.de.trim(),note:typeof x.note==='string'?x.note.slice(0,1000):'',original:typeof x.original==='string'?x.original.slice(0,500):''};}
 const duplicate=(a,b)=>norm(a.es)===norm(b.es)&&norm(a.de)===norm(b.de);
+const reviewXP=rating=>rating==='good'?10:rating==='hard'?5:rating==='again'?2:0;
+// Calendar days, not rolling 24-hour windows; DST does not break streaks.
+function dayNumber(date){return Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;}
+function gameStats(cards,now=new Date()){
+ const today=dayNumber(now), days=new Set();let xp=0,todayCount=0;
+ for(const card of cards)for(const review of Array.isArray(card.history)?card.history:[]){
+  if(!review||!reviewXP(review.rating)||!review.reviewed)continue;
+  const date=new Date(review.reviewed);if(!Number.isFinite(date.getTime())||date>now)continue;
+  const day=dayNumber(date);days.add(day);xp+=reviewXP(review.rating);if(day===today)todayCount++;
+ }
+ let cursor=days.has(today)?today:today-1,streak=0;
+ while(days.has(cursor)){streak++;cursor--;}
+ return {xp,todayCount,streak};
+}
 async function localApi(path,method='GET',data){
  if(path==='/config')return {ai:false,intervals};
  if(path==='/entries'&&method==='GET')return (await all()).sort((a,b)=>b.created.localeCompare(a.created));
- if(path==='/stats'){const cards=await all();return {total:cards.length,directions:Object.fromEntries(directions.map(d=>[d,{due:cards.filter(c=>c.progress[d].due<=stamp()).length,mature:cards.filter(c=>c.progress[d].stage===6).length}]))};}
+ if(path==='/stats'){const cards=await all();return {total:cards.length,game:gameStats(cards),directions:Object.fromEntries(directions.map(d=>[d,{due:cards.filter(c=>c.progress[d].due<=stamp()).length,mature:cards.filter(c=>c.progress[d].stage===6).length}]))};}
  if(path.startsWith('/due?')){const d=new URLSearchParams(path.split('?')[1]).get('direction');return (await all()).filter(c=>c.progress[d].due<=stamp()).sort((a,b)=>a.progress[d].due.localeCompare(b.progress[d].due)).slice(0,50).map(c=>({id:c.id,question:d==='de-es'?c.de:c.es,stage:c.progress[d].stage,reviews:c.progress[d].reviews}));}
  if(path==='/entries'&&method==='POST')return tx('readwrite',(a,s)=>{const x=validate(data);if(a.some(c=>duplicate(c,x)))throw Error('Diese Karte existiert bereits.');const id=crypto.randomUUID();s.add({...x,id,created:stamp(),progress:Object.fromEntries(directions.map(d=>[d,fresh()])),history:[]});return {id};});
  const m=path.match(/^\/entries\/([^/]+)(?:\/(check|review))?$/);if(!m)throw Error('Unbekannte Aktion');
