@@ -96,3 +96,64 @@ body.studying header .pill{display:none}body.studying h1{font-size:30px}
 body.studying nav{margin-top:7px;margin-bottom:8px}body.studying nav button{min-height:36px;padding:4px 3px}
 body.reviewed #answer{height:38px}body.reviewed #feedback{margin-top:6px}
 @media(min-width:700px){body.studying main{padding-bottom:145px}}
+
+/* v0.8: full-focus, tactile flashcards */
+body.studying{background:#f3f6f1}
+body.studying main{max-width:560px;padding:12px 20px calc(102px + env(safe-area-inset-bottom,0px))}
+body.studying header,body.studying nav{display:none}
+body.studying #learn{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0}
+body.studying #status:not(:empty){margin-bottom:6px}
+.session-top{min-height:38px;gap:12px}
+.session-top #progress-text{font-size:13px;font-weight:800;color:#375548}
+.session-top #stage{font-size:11px;background:#e6ece2;border-radius:99px;padding:4px 9px}
+#end-session{font-size:13px;font-weight:650;padding:6px}
+.session-track{height:13px;margin:6px 0 9px;background:#dce7dc}
+.session-track div{background:#48a54d;box-shadow:inset 0 3px 0 #ffffff35}
+.game-score{margin:0 0 17px;font-size:14px}
+.flashcard-stack{position:relative;isolation:isolate;margin:0 5px 25px}
+.flashcard-stack::before,.flashcard-stack::after{content:"";position:absolute;inset:10px 8px -8px;background:#e6ede1;border:1.5px solid #d5e0d1;border-radius:23px;z-index:-1;transform:rotate(2deg)}
+.flashcard-stack::after{inset:7px 3px -4px;transform:rotate(-1.6deg);background:#f0f4eb}
+.flashcard{background:white;border:2px solid #dce5d8;border-bottom:5px solid #d2dfd0;border-radius:24px;min-height:clamp(210px,34svh,310px);display:flex;flex-direction:column;justify-content:center;overflow:hidden;transform-origin:center}
+.flashcard.card-enter{animation:card-in .26s cubic-bezier(.2,.8,.25,1) both}
+@keyframes card-in{from{opacity:0;transform:translateX(20px) rotate(2deg) scale(.97)}to{opacity:1;transform:none}}
+.flashcard .question{display:flex;flex:1;flex-direction:column;justify-content:space-between;align-items:stretch;min-height:inherit;background:transparent;border:0;margin:0;padding:12px 18px 10px;text-align:center;border-radius:0}
+.flashcard .question>.sectionline{min-height:36px}
+.flashcard .question small{font-size:10px;font-weight:800;letter-spacing:1.1px}
+.flashcard #say-question,.flashcard #say-solution{color:#17634d;background:#edf4e9;border:1px solid #dce9d9;border-radius:12px}
+.card-prompt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px 0 14px}
+.card-language{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:850;letter-spacing:1.2px;color:#577463;background:#e9f1e5;border:1px solid #dce7d7;border-radius:10px;padding:4px 10px}
+.flashcard .question h2{font-size:clamp(27px,7vw,39px);font-weight:850;line-height:1.2;letter-spacing:-.7px;max-width:100%;margin:0}
+.card-prompt p{font-size:12px;color:var(--muted);margin:0}
+.card-front-footer{display:flex;justify-content:center;border-top:1px dashed #e1e8dc;padding-top:5px}
+#flip-card{display:flex;gap:7px;align-items:center;justify-content:center;min-height:38px;color:#597166;font-size:13px;font-weight:700}
+.voice-controls{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;margin:4px 0 12px}
+#answer-area #mic-answer{width:80px;height:80px;min-height:80px;border-radius:50%;background:#19734e;color:#fff;border:2px solid #19734e;border-bottom:5px solid #12553b;box-shadow:0 0 0 6px #dceee0;transition:transform .15s,background .15s}
+#answer-area #mic-answer svg{width:32px;height:32px}
+#answer-area #mic-answer:active{transform:translateY(3px)}
+#answer-area #mic-answer.listening{background:#c65a39;border-color:#c65a39;border-bottom-color:#a5472d;box-shadow:0 0 0 7px #f7ded2;animation:mic-pulse 1.15s ease-in-out infinite}
+@keyframes mic-pulse{50%{box-shadow:0 0 0 12px #f7ded2}}
+.voice-hint{font-size:13px;font-weight:750;color:#17634d}
+.voice-controls:has(.listening) .voice-hint{font-size:0;color:#a5472d}
+.voice-controls:has(.listening) .voice-hint::after{content:"Ich höre zu …";font-size:13px}
+#answer-area label{font-size:12px;color:var(--muted);margin:3px 0}
+#answer-area #answer{min-height:48px;line-height:1.35;border:2px solid #dce5d8;background:#fff;border-radius:13px;resize:vertical}
+body.reviewed .flashcard .question,body.reviewed #answer-area{display:none}
+.flashcard #feedback{margin:0;padding:18px 20px;min-height:inherit;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:0;border-radius:0;overflow-wrap:anywhere;animation:card-flip .29s ease-out both}
+@keyframes card-flip{0%{opacity:.35;transform:rotateY(-75deg)}100%{opacity:1;transform:rotateY(0)}}
+.flashcard #feedback.correct{background:#e8f6df}.flashcard #feedback.incorrect{background:#fff0e8}
+.card-back-top{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:6px}
+.flashcard #feedback #verdict{font-size:22px;line-height:1.25}
+.flashcard #feedback p{font-size:13px;margin:5px 0 12px}
+.flashcard #feedback .sectionline{justify-content:center;gap:8px;width:100%;margin:7px 0;flex-wrap:wrap}
+.flashcard #feedback h3{font-size:clamp(26px,6.8vw,36px);font-weight:850;line-height:1.2;margin:0;max-width:100%;overflow-wrap:anywhere}
+.flashcard #feedback small{font-size:10px;letter-spacing:1.2px}
+.flashcard #feedback .spoken-answer{font-size:13px;color:#54685b;margin:6px 0}
+body.reviewed .flashcard-stack:has(.correct) .flashcard{border-color:#a8d19b}
+body.reviewed .flashcard-stack:has(.incorrect) .flashcard{border-color:#e6bca9}
+.studybar{padding:10px max(20px,calc((100vw - 520px)/2)) calc(12px + env(safe-area-inset-bottom,0px));background:#f3f6f1f7}
+.studybar button.primary{border:0;border-bottom:4px solid #104a38;border-radius:15px;box-shadow:none;min-height:54px;font-size:16px}
+.studybar #continue-study.retry{border-bottom-color:#783621}
+body.reviewed main{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))}
+body.reviewed:has(#rating-actions:not([hidden])) main{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}
+@media(max-height:650px){.flashcard{min-height:185px}.flashcard-stack{margin-bottom:18px}.voice-controls{gap:6px;margin-bottom:7px}#answer-area #mic-answer{width:64px;height:64px;min-height:64px}.game-score{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){.flashcard.card-enter,.flashcard #feedback,#answer-area #mic-answer.listening{animation:none}.session-track div{transition:none}}
