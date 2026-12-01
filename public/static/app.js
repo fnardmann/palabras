@@ -15,7 +15,7 @@ function selectTab(tab){stopSpeech();resetDraftRequest();if(tab!=='learn')endStu
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function refresh(){const s=await api('/stats');$('total').textContent=s.total;$('due-count').textContent=s.directions['de-es'].due;$('mature').textContent=s.directions['de-es'].mature;renderDaily(s.game);}
 function clearForm(){stopSpeech();resetDraftRequest();clearAlternatives($('source'));state.edit=null;state.original='';$('entry-form').reset();$('note-details').open=false;$('draft-title').textContent='Neue Karte';syncSave();}
-function fillForm(entry){resetDraftRequest();$('language').value='es';syncLanguages();$('source').value=entry.es;$('target').value=entry.de;$('note').value=entry.note||'';$('note-details').open=!!entry.note;state.original=entry.original||'';syncSave();}
+function fillForm(entry){resetDraftRequest();$('language').value='es';syncLanguages();$('source').value=entry.es;$('target').value=entry.de;$('note').value=entry.note||'';$('card-category').value=cardCategory(entry);$('note-details').open=!!entry.note;state.original=entry.original||'';syncSave();}
 $('clear').onclick=()=>{clearForm();status();};
 $('say-es').onclick=()=>speak($('language').value==='es'?$('source').value:$('target').value,'es');
 $('generate').onclick=()=>generateTranslated(true);
@@ -25,15 +25,16 @@ $('entry-form').onsubmit=async e=>{
  const source=$('source').value.trim(),target=$('target').value.trim(),language=$('language').value;
  if(!source||!target)return;
  resetDraftRequest();state.saving=true;syncSave();status();
- try{const item={es:language==='es'?source:target,de:language==='de'?source:target,note:$('note').value,original:state.original||source};await api('/entries'+(state.edit?'/'+state.edit:''),state.edit?'PUT':'POST',item);clearForm();await refresh();status('Karte gespeichert.');}
+ try{const item={es:language==='es'?source:target,de:language==='de'?source:target,category:$('card-category').value,note:$('note').value,original:state.original||source};await api('/entries'+(state.edit?'/'+state.edit:''),state.edit?'PUT':'POST',item);clearForm();await refresh();status('Karte gespeichert.');}
  catch(err){status(err.message,true);}
  finally{state.saving=false;syncSave();}
 };
 async function loadEntries(){state.entries=await api('/entries');renderEntries();}
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
 function action(label,fn,title){const b=node('button',label,'quiet');b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b;}
-function renderEntries(){const filter=$('search').value.toLocaleLowerCase();const items=state.entries.filter(x=>[x.es,x.de,x.note].join(' ').toLocaleLowerCase().includes(filter));const root=$('entries');root.replaceChildren();if(!items.length){root.append(node('p',filter?'Keine Treffer.':'Noch keine Karten.','empty'));return;}for(const item of items){const el=node('article','','entry');const row=node('div','','sectionline');const words=node('div','','words');words.append(node('strong',item.es),node('span',item.de));const buttons=node('div','','actions');buttons.append(action('🔊',()=>speak(item.es,'es'),'Vorlesen'),action('✎',()=>{selectTab('add');state.edit=item.id;fillForm(item);$('draft-title').textContent='Karte ändern';},'Bearbeiten'),action('×',()=>{if(confirm('Karte und ihren Lernfortschritt wirklich löschen?'))run(buttons.querySelector('button:last-child'),async()=>{await api('/entries/'+item.id,'DELETE');await loadEntries();await refresh();});},'Löschen'));row.append(words,buttons);el.append(row);if(item.note)el.append(node('p',item.note,'subtle'));root.append(el);}}
+function renderEntries(){const filter=$('search').value.toLocaleLowerCase();const category=$('library-category').value;const items=state.entries.filter(x=>(category==='all'||cardCategory(x)===category)&&[x.es,x.de,x.note].join(' ').toLocaleLowerCase().includes(filter));const root=$('entries');root.replaceChildren();if(!items.length){root.append(node('p',filter||category!=='all'?'Keine Treffer.':'Noch keine Karten.','empty'));return;}for(const item of items){const el=node('article','','entry');const row=node('div','','sectionline');const words=node('div','','words');words.append(node('strong',item.es),node('span',item.de),node('small',cardCategory(item)==='word'?'Wort':'Phrase','subtle'));const buttons=node('div','','actions');buttons.append(action('🔊',()=>speak(item.es,'es'),'Vorlesen'),action('✎',()=>{selectTab('add');state.edit=item.id;fillForm(item);$('draft-title').textContent='Karte ändern';},'Bearbeiten'),action('×',()=>{if(confirm('Karte und ihren Lernfortschritt wirklich löschen?'))run(buttons.querySelector('button:last-child'),async()=>{await api('/entries/'+item.id,'DELETE');await loadEntries();await refresh();});},'Löschen'));row.append(words,buttons);el.append(row);if(item.note)el.append(node('p',item.note,'subtle'));root.append(el);}}
 $('search').oninput=renderEntries;
+$('library-category').onchange=renderEntries;
 function renderDaily(game){
  const goal=10,n=game.todayCount;
  $('daily-streak').textContent='🔥 '+game.streak+(game.streak===1?' Tag':' Tage');
@@ -55,7 +56,7 @@ function recordGame(rating){
 }
 function renderDone(){
  const root=$('done');root.replaceChildren();root.classList.toggle('game-complete',!!state.queue.length);
- if(!state.queue.length){root.textContent='Keine fälligen Karten. Füge neue hinzu oder lerne in der anderen Richtung.';return;}
+ if(!state.queue.length){root.textContent='Keine fälligen Karten in dieser Auswahl. Ändere Kategorie oder Lernrichtung, oder füge neue Karten hinzu.';return;}
  const g=state.game;root.append(node('div','🎉','game-finish-icon'),node('h2','Stark gemacht!'),node('p',state.queue.length+' Karten wiederholt. Jedes Üben zählt.','subtle'));
  const grid=node('div','','finish-grid');
  for(const [value,label] of [['+'+g.xp,'XP'],[Math.round(g.good/state.queue.length*100)+' %','Gewusst'],[String(g.best),'Beste Serie']]){
@@ -88,19 +89,20 @@ function readQuestionAndListen(){
 }
 function studyMode(active){document.body.classList.toggle('studying',active);$('learn-setup').hidden=active;if(!active)document.body.classList.remove('reviewed');}
 function endStudy(){stopSpeech();state.run++;state.queue=[];state.index=0;$('session').hidden=true;$('done').hidden=true;studyMode(false);}
-function showCard(){clearAutoMic();abortRecognition();document.body.classList.remove('reviewed');$('rating-actions').hidden=true;$('continue-actions').hidden=true;$('change-rating').setAttribute('aria-expanded','false');$('change-rating').textContent='Bewertung ändern';$('feedback').classList.remove('correct','incorrect');$('flashcard').classList.remove('card-enter');renderGame();$('check-answer').hidden=false;clearAlternatives($('answer'));const item=current();$('feedback').hidden=true;$('answer').value='';$('answer').disabled=false;$('mic-answer').disabled=false;$('check-answer').disabled=false;$('done').hidden=true;if(!item){studyMode(false);$('session').hidden=true;$('done').hidden=false;renderDone();return;}studyMode(true);$('session').hidden=false;$('progress-text').textContent=`Karte ${state.index+1} von ${state.queue.length}`;$('stage').textContent=`Phase ${item.stage} / 6`;const pct=Math.round(100*state.index/state.queue.length);$('progress-bar').style.width=pct+'%';$('session-progress').setAttribute('aria-valuenow',String(pct));$('question').textContent=item.question;$('question-label').textContent=questionLang()==='de'?'DEUTSCH → SPANISCH':'SPANISCH → DEUTSCH';$('question').lang=questionLang();$('answer').lang=answerLang();$('card-language').textContent=questionLang().toUpperCase();$('back-language').textContent=answerLang().toUpperCase();$('card-hint').textContent=answerLang()==='es'?'Sag die Übersetzung auf Spanisch.':'Sag die Übersetzung auf Deutsch.';$('flashcard').classList.remove('card-enter');void $('flashcard').offsetWidth;$('flashcard').classList.add('card-enter');window.scrollTo(0,0);$('next-good').textContent=state.intervals[Math.min(item.stage,5)]+' Tage';if($('auto-read').checked)readQuestionAndListen();else queueAutoMic();}
+function showCard(){clearAutoMic();abortRecognition();document.body.classList.remove('reviewed');$('rating-actions').hidden=true;$('continue-actions').hidden=true;$('change-rating').setAttribute('aria-expanded','false');$('change-rating').textContent='Bewertung ändern';$('feedback').classList.remove('correct','incorrect');$('flashcard').classList.remove('card-enter');renderGame();$('check-answer').hidden=false;clearAlternatives($('answer'));const item=current();$('feedback').hidden=true;$('answer').value='';$('answer').disabled=false;$('mic-answer').disabled=false;$('check-answer').disabled=false;$('done').hidden=true;if(!item){studyMode(false);$('session').hidden=true;$('done').hidden=false;renderDone();return;}studyMode(true);$('session').hidden=false;$('progress-text').textContent=`Karte ${state.index+1} von ${state.queue.length}`;$('stage').textContent=`${item.category==='word'?'Wort':'Phrase'} · Phase ${item.stage} / 6`;const pct=Math.round(100*state.index/state.queue.length);$('progress-bar').style.width=pct+'%';$('session-progress').setAttribute('aria-valuenow',String(pct));$('question').textContent=item.question;$('question-label').textContent=questionLang()==='de'?'DEUTSCH → SPANISCH':'SPANISCH → DEUTSCH';$('question').lang=questionLang();$('answer').lang=answerLang();$('card-language').textContent=questionLang().toUpperCase();$('back-language').textContent=answerLang().toUpperCase();$('card-hint').textContent=answerLang()==='es'?'Sag die Übersetzung auf Spanisch.':'Sag die Übersetzung auf Deutsch.';$('flashcard').classList.remove('card-enter');void $('flashcard').offsetWidth;$('flashcard').classList.add('card-enter');window.scrollTo(0,0);$('next-good').textContent=state.intervals[Math.min(item.stage,5)]+' Tage';if($('auto-read').checked)readQuestionAndListen();else queueAutoMic();}
 async function startStudy(direction=$('direction').value){
  if(state.busy||state.starting){status('Die aktuelle Anfrage läuft noch.',true);return;}
  state.starting=true;$('start').disabled=true;$('due-shortcut').disabled=true;
  stopSpeech();const token=++state.run;state.direction=direction;$('direction').value=direction;status();
- try{const queue=await api('/due?direction='+direction);if(token!==state.run||$('learn').hidden)return;state.queue=queue;state.index=0;resetGame();showCard();}
+ try{const queue=await api('/due?direction='+direction+'&category='+$('learn-category').value);if(token!==state.run||$('learn').hidden)return;state.queue=queue;state.index=0;resetGame();showCard();}
  catch(e){if(token===state.run)status(e.message,true);}
  finally{state.starting=false;$('start').disabled=false;$('due-shortcut').disabled=false;}
 }
 $('start').onclick=()=>startStudy();
-$('due-shortcut').onclick=()=>{selectTab('learn');startStudy('de-es');};
+$('due-shortcut').onclick=()=>{selectTab('learn');$('learn-category').value='all';startStudy('de-es');};
 $('end-session').onclick=()=>{endStudy();status();window.scrollTo(0,0);};
 $('direction').onchange=()=>{endStudy();status();};
+$('learn-category').onchange=()=>{endStudy();status();};
 $('say-question').onclick=()=>{if(current()){clearAutoMic();abortRecognition();status();readQuestionAndListen();}};
 $('say-solution').onclick=()=>speak($('solution').textContent,answerLang());
 $('mic-answer').onclick=()=>{clearAutoMic();startAnswerMic();};

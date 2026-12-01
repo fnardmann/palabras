@@ -14,3 +14,6 @@ Service Worker hält die App nach erfolgreicher Erstinstallation offline verfüg
 
 ## v0.5
 Kompakte Eingabe mit automatischer Übersetzung nach 1,2 Sekunden Tipp-Pause, optionaler Notiz und festem Speicherbutton. DeepL liefert standardmäßig eine Übersetzung pro Aufruf; zwei zusätzliche Aufrufe mit `prefer_less` und `prefer_more` liefern bei Unterschieden auswählbare Varianten. Dies kann das Zeichenkontingent bis zu dreimal so schnell verbrauchen. Die gewählte Variante ersetzt die Standardübersetzung der Karte; Datenformat und Lernfortschritt bleiben unverändert.
+
+## v0.9
+Fällige Karten werden pro Runde zufällig gemischt (maximal 50, älteste zuerst ausgewählt). Lern- und Sammlungsfilter: alle, Wörter oder Phrasen. Einzelne spanische Wörter sowie Artikel + Wort werden automatisch als Wort erkannt; andere Mehrwortausdrücke als Phrase. Die Kategorie kann beim Anlegen und Bearbeiten manuell gewählt werden. Bestehende Karten werden ohne Änderung ihres Fortschritts automatisch einsortiert. JSON und CSV enthalten die Kategorie; ältere Backups bleiben importierbar. CSV hat optional die vierte Spalte `kategorie` (`word` oder `phrase`).
