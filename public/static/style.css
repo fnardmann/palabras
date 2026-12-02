@@ -196,3 +196,5 @@ body.reviewed:has(#rating-actions:not([hidden])) main{padding-bottom:calc(185px 
 .phase-guide-list .library-phase{flex-shrink:0}
 @media(max-width:350px){.phase-guide-list{grid-template-columns:1fr}}
 .footer-meta{font-size:11px}
+
+.learn-categories{border:0;padding:0;margin:13px 0 4px;min-width:0}.learn-categories legend{font-size:13px;font-weight:650;margin-bottom:7px}.learn-category-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.learn-category-options .check{margin:0;padding:10px 12px;border:1px solid #dce4da;border-radius:11px;background:#f8faf7;min-height:44px;cursor:pointer}.learn-category-options .check:has(input:checked){border-color:var(--accent);background:#e9f2ea;color:var(--accent)}
