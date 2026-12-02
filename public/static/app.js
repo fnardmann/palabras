@@ -92,19 +92,21 @@ function readQuestionAndListen(){
 function studyMode(active){document.body.classList.toggle('studying',active);$('learn-setup').hidden=active;if(!active)document.body.classList.remove('reviewed');}
 function endStudy(){stopSpeech();state.run++;state.queue=[];state.index=0;$('session').hidden=true;$('done').hidden=true;studyMode(false);}
 function showCard(){clearAutoMic();abortRecognition();document.body.classList.remove('reviewed');$('rating-actions').hidden=true;$('continue-actions').hidden=true;$('change-rating').setAttribute('aria-expanded','false');$('change-rating').textContent='Bewertung ändern';$('feedback').classList.remove('correct','incorrect');$('flashcard').classList.remove('card-enter');renderGame();$('check-answer').hidden=false;clearAlternatives($('answer'));const item=current();$('feedback').hidden=true;$('answer').value='';$('answer').disabled=false;$('mic-answer').disabled=false;$('check-answer').disabled=false;$('done').hidden=true;if(!item){studyMode(false);$('session').hidden=true;$('done').hidden=false;renderDone();return;}studyMode(true);$('session').hidden=false;$('progress-text').textContent=`Karte ${state.index+1} von ${state.queue.length}`;$('stage').textContent=`${item.category==='word'?'Wort':'Phrase'} · Phase ${item.stage} / 6`;const pct=Math.round(100*state.index/state.queue.length);$('progress-bar').style.width=pct+'%';$('session-progress').setAttribute('aria-valuenow',String(pct));$('question').textContent=item.question;$('question-label').textContent=questionLang()==='de'?'DEUTSCH → SPANISCH':'SPANISCH → DEUTSCH';$('question').lang=questionLang();$('answer').lang=answerLang();$('card-language').textContent=questionLang().toUpperCase();$('back-language').textContent=answerLang().toUpperCase();$('card-hint').textContent=answerLang()==='es'?'Sag die Übersetzung auf Spanisch.':'Sag die Übersetzung auf Deutsch.';$('flashcard').classList.remove('card-enter');void $('flashcard').offsetWidth;$('flashcard').classList.add('card-enter');window.scrollTo(0,0);$('next-good').textContent=state.intervals[Math.min(item.stage,5)]+' Tage';if($('auto-read').checked)readQuestionAndListen();else queueAutoMic();}
+function selectedLearnCategory(){return $('learn-words').checked?($('learn-phrases').checked?'all':'word'):($('learn-phrases').checked?'phrase':null);}
 async function startStudy(direction=$('direction').value){
+  const category=selectedLearnCategory();if(!category){status('Wähle Wörter oder Phrasen aus.',true);return;}
  if(state.busy||state.starting){status('Die aktuelle Anfrage läuft noch.',true);return;}
  state.starting=true;$('start').disabled=true;$('due-shortcut').disabled=true;
  stopSpeech();const token=++state.run;state.direction=direction;$('direction').value=direction;status();
- try{const queue=await api('/due?direction='+direction+'&category='+$('learn-category').value);if(token!==state.run||$('learn').hidden)return;state.queue=queue;state.index=0;resetGame();showCard();}
+ try{const queue=await api('/due?direction='+direction+'&category='+category);if(token!==state.run||$('learn').hidden)return;state.queue=queue;state.index=0;resetGame();showCard();}
  catch(e){if(token===state.run)status(e.message,true);}
  finally{state.starting=false;$('start').disabled=false;$('due-shortcut').disabled=false;}
 }
 $('start').onclick=()=>startStudy();
-$('due-shortcut').onclick=()=>{selectTab('learn');$('learn-category').value='all';startStudy('de-es');};
+$('due-shortcut').onclick=()=>{selectTab('learn');$('learn-words').checked=true;$('learn-phrases').checked=true;startStudy('de-es');};
 $('end-session').onclick=()=>{endStudy();status();window.scrollTo(0,0);};
 $('direction').onchange=()=>{endStudy();status();};
-$('learn-category').onchange=()=>{endStudy();status();};
+for(const id of ['learn-words','learn-phrases'])$(id).onchange=e=>{if(!selectedLearnCategory()){e.target.checked=true;status('Wähle mindestens eine Kategorie aus.',true);return;}endStudy();status();};
 $('say-question').onclick=()=>{if(current()){clearAutoMic();abortRecognition();status();readQuestionAndListen();}};
 $('say-solution').onclick=()=>speak($('solution').textContent,answerLang());
 $('mic-answer').onclick=()=>{clearAutoMic();startAnswerMic();};
