@@ -1,19 +1,65 @@
-# Palabras v0.3 — Local First
-Statische PWA, keine Server-Datenbank und keine Build-Abhängigkeiten.
+# Palabras
 
-## Lokal
-`python3 -m http.server 8000 --directory public` und http://localhost:8000 öffnen.
+**Spanisch lernen mit eigenen Wörtern und Phrasen.** Palabras ist eine kleine Karteikarten-App für Deutsch ↔ Spanisch: Karten anlegen, per Sprache oder Tastatur beantworten und in sechs Lernphasen wiederholen.
 
-## Vercel
-Privates GitHub-Repo mit diesem Verzeichnis erstellen. In Vercel importieren, Framework Other, Output Directory `public`, kein Build Command. Alternativ `npx vercel --prod` im Projektordner ausführen (Login erforderlich).
+[App öffnen](https://palabras-iota.vercel.app/)
 
-## Daten
-IndexedDB speichert Karten, Lernfortschritt je Richtung und Bewertungsverlauf. JSON-Export enthält alle Daten; Import unterstützt v0.1 JSON sowie v0.2 JSON. CSV: Kopfzeile `spanisch,deutsch,notiz` (Komma, UTF-8); Lernfortschritt wird nicht in CSV exportiert. Import ergänzt fehlende Karten, vorhandene Dubletten bleiben unverändert. Für vollständige Wiederherstellung in einem leeren Browser importieren. Browserdaten sind an Origin und Browserprofil gebunden; regelmäßig JSON sichern. Dauerhafter Speicher kann angefragt werden, ist aber nicht garantiert.
+## So sieht Palabras aus
 
-Service Worker hält die App nach erfolgreicher Erstinstallation offline verfügbar. Spracherkennung kann Internet benötigen und ist browserabhängig. Android: Chrome → Zum Startbildschirm hinzufügen. Wiederholungsintervalle: 1, 3, 7, 14, 30, 90 Tage. Automatische ES↔DE-Übersetzung über die offizielle DeepL API Free. Die Vercel-Funktion `/api/translate` verwendet `DEEPL_API_KEY` ausschließlich serverseitig. Bei Fehlern bleibt das Zielfeld leer. Der lokale Python-HTTP-Server unterstützt nur manuelle Karten; für API-Tests `vercel dev` mit entsprechender lokaler Umgebungsvariable verwenden. Die öffentliche API ist auf 500 UTF-8-Bytes pro Anfrage begrenzt und besitzt ein instanzlokales Rate Limit (30 Anfragen/Minute/IP); dies ist kein vollständiger Missbrauchsschutz. Der Free-Endpunkt verhindert eine versehentliche Nutzung der kostenpflichtigen API. Übersetzung bleibt editierbar und kann abgeschaltet werden. Verbesserte Browser-Spracherkennung mit Live-Text, bis zu fünf Alternativen und Auswahl von Spanien/Mexiko. Keine akustische Aussprachebewertung; Antworten per Textvergleich plus Selbstbewertung. Keine API-Schlüssel im Frontend speichern.
+### Lernen
 
-## v0.5
-Kompakte Eingabe mit automatischer Übersetzung nach 1,2 Sekunden Tipp-Pause, optionaler Notiz und festem Speicherbutton. DeepL liefert standardmäßig eine Übersetzung pro Aufruf; zwei zusätzliche Aufrufe mit `prefer_less` und `prefer_more` liefern bei Unterschieden auswählbare Varianten. Dies kann das Zeichenkontingent bis zu dreimal so schnell verbrauchen. Die gewählte Variante ersetzt die Standardübersetzung der Karte; Datenformat und Lernfortschritt bleiben unverändert.
+Deutsch → Spanisch ist die voreingestellte Lernrichtung. Antworten lassen sich diktieren oder eintippen; die Karte kann auch umgedreht werden.
 
-## v0.9
-Fällige Karten werden pro Runde zufällig gemischt (maximal 50, älteste zuerst ausgewählt). Lern- und Sammlungsfilter: alle, Wörter oder Phrasen. Einzelne spanische Wörter sowie Artikel + Wort werden automatisch als Wort erkannt; andere Mehrwortausdrücke als Phrase. Die Kategorie kann beim Anlegen und Bearbeiten manuell gewählt werden. Bestehende Karten werden ohne Änderung ihres Fortschritts automatisch einsortiert. JSON und CSV enthalten die Kategorie; ältere Backups bleiben importierbar. CSV hat optional die vierte Spalte `kategorie` (`word` oder `phrase`).
+![Karteikarte mit der Frage „der Berg“ und Eingabe für die spanische Antwort](docs/screenshots/lernen.jpg)
+
+Vor einer Runde wählst du Lernrichtung, Wörter und/oder Phrasen sowie Mikrofon und Vorlesen. Mit **Frei üben** kannst du auch dann weiterlernen, wenn heute keine Karte fällig ist. Diese Übung verändert weder Lernphasen noch Tagesziel oder XP.
+
+![Lernansicht mit Sprachrichtung, Auswahl für Wörter und Phrasen und freiem Üben](docs/screenshots/lerneinstellungen.jpg)
+
+### Sammlung
+
+Hier findest du deine Karten, suchst nach Begriffen und filterst nach Kategorie, Lernrichtung oder Phase. Das Beispiel zeigt **la montaña → der Berg**.
+
+![Sammlung mit Beispielkarte und Filtern für Kategorie und Lernphase](docs/screenshots/sammlung.jpg)
+
+## Was die App kann
+
+- **Eigene Karten:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; Kategorie automatisch erkennen oder selbst festlegen.
+- **Übersetzen:** Spanisch ↔ Deutsch beim Anlegen über DeepL, falls die API eingerichtet ist. Vorschläge bleiben editierbar; die Übersetzung lässt sich abschalten.
+- **Sprechen und hören:** Browser-Spracherkennung mit Live-Transkript und auswählbaren Alternativen; optionales Vorlesen. Du kannst jederzeit tippen. Die Erkennung hängt von Browser und Netzwerk ab und bewertet keine Aussprache.
+- **Wiederholen:** sechs Phasen mit Intervallen von 1, 3, 7, 14, 30 und 90 Tagen. Fällige Karten werden für die Runde gemischt. Tagesziel, XP und Serie machen den Fortschritt sichtbar.
+- **Eigene Daten mitnehmen:** JSON-Backup für Karten und Lernstand, CSV für Karten. Der Import überspringt Dubletten.
+
+## In einer Minute starten
+
+1. [Palabras öffnen](https://palabras-iota.vercel.app/) und unter **Hinzufügen** ein spanisches Wort oder eine Phrase eingeben.
+2. Die deutsche Übersetzung prüfen oder selbst eintragen und die Karte speichern.
+3. Unter **Lernen** Richtung und Kartentyp auswählen und **Abfrage starten** drücken.
+4. Unter **Sammlung** gelegentlich ein **JSON-Backup** herunterladen.
+
+Die Karten und der Lernfortschritt liegen in **IndexedDB dieses Browsers**. Ein anderes Gerät oder Browserprofil hat zunächst eine leere Sammlung; über das JSON-Backup kannst du sie übertragen. Gelöschte Browserdaten lassen sich ohne Backup nicht wiederherstellen. Nach dem ersten Laden hält ein Service Worker die App für die Offline-Nutzung bereit; Übersetzung und Spracherkennung können weiterhin Internet benötigen.
+
+## Lokal ausführen
+
+Es gibt keinen Build-Schritt und keine Paketinstallation:
+
+```bash
+python3 -m http.server 8000 --directory public
+```
+
+Danach [http://localhost:8000](http://localhost:8000) öffnen. Beim einfachen Python-Server funktioniert die manuelle Karteneingabe; die Übersetzungsfunktion unter `/api/translate` ist dort nicht verfügbar.
+
+Für Übersetzung lokal `vercel dev` verwenden und `DEEPL_API_KEY` als lokale Umgebungsvariable setzen. Auf Vercel: Repository importieren, Framework **Other**, Output Directory **`public`**, kein Build Command und `DEEPL_API_KEY` als serverseitige Umgebungsvariable. Den Schlüssel nie ins Frontend eintragen.
+
+## Datenformat und Grenzen
+
+JSON enthält Karten, Fortschritt je Lernrichtung und Bewertungsverlauf. Der Import unterstützt auch ältere Backups (v0.1 und v0.2). CSV verwendet UTF-8 und die Kopfzeile `spanisch,deutsch,notiz`; optional folgt `kategorie` mit `word` oder `phrase`. CSV enthält **keinen Lernfortschritt**. Für eine vollständige Wiederherstellung ein JSON-Backup in einen leeren Browser importieren.
+
+Die DeepL-Funktion nutzt ausschließlich den Free-Endpunkt und begrenzt Eingaben auf 500 UTF-8-Bytes. Das instanzlokale Limit von 30 Anfragen pro Minute und IP ist kein umfassender Missbrauchsschutz. Alternative Übersetzungsvorschläge können zusätzliche DeepL-Anfragen und damit mehr Zeichenkontingent verbrauchen.
+
+## Projektstruktur
+
+- `public/index.html`, `public/static/`: Oberfläche und Browserlogik
+- `public/sw.js`: Offline-Cache
+- `api/translate.js`: serverseitige DeepL-Anbindung
+- `tests/translate.test.js`: Tests für die Übersetzungsfunktion
