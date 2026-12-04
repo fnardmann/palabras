@@ -24,6 +24,7 @@ function clearAlternatives(field){document.getElementById(field.id+'-alternative
 function showAlternatives(field,alternatives,onSelect){
  const root=document.getElementById(field.id+'-alternatives');if(!root)return;
  root.replaceChildren();const unique=[...new Set(alternatives.map(a=>a.trim()).filter(a=>a&&a!==field.value))].slice(0,4);
+ if(field.id==='answer'){const hint=document.createElement('small');hint.textContent='Erkanntes Diktat: Prüfe oder korrigiere den Text vor der Bewertung.';root.append(hint);}
  if(!unique.length)return;
  const label=document.createElement('small');label.textContent='Andere erkannte Varianten:';root.append(label);
  for(const variant of unique){const b=document.createElement('button');b.type='button';b.className='quiet speech-choice';b.textContent=variant;b.onclick=()=>{field.value=variant;clearAlternatives(field);field.dispatchEvent(new Event('input'));onSelect?.();};root.append(b);}
@@ -53,7 +54,7 @@ function improvedDictate(button,field,language,onResult){
   if(failed||uncertain||(isAnswer&&hypotheses.some(x=>x.trim()!==finalText))){
     status('Bitte erkannten Text prüfen oder eine andere Variante wählen.');return;
   }
-  status('Diktat übernommen.');if(isAnswer&&rec.manualCheck)checkAnswer();else onResult?.();
+  status(isAnswer&&!rec.manualCheck&&!$('auto-check').checked?'Diktat übernommen. Prüfe den Text und tippe auf „Antwort prüfen“.':'Diktat übernommen.');if(isAnswer&&rec.manualCheck)checkAnswer();else onResult?.();
  };
  try{rec.start();}catch(e){state.recognition=null;if(field.id==='source')syncSave();button.classList.remove('listening');button.setAttribute('aria-pressed','false');status(e.message,true);}
 }

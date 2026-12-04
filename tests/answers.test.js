@@ -1,0 +1,32 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+
+const context=vm.createContext({indexedDB:{open:()=>({})}});
+vm.runInContext(fs.readFileSync(require.resolve('../public/static/storage.js'),'utf8'),context);
+const compare=(answer,reference,direction='de-es')=>vm.runInContext('compareAnswer('+JSON.stringify(answer)+','+JSON.stringify(reference)+','+JSON.stringify(direction)+')',context);
+
+test('ordinary spelling and punctuation remain correct',()=>{
+ assert.equal(compare('  ¡La MONTAÑA! ','la montaña').correct,true);
+});
+test('accent, article and one-letter differences request self assessment',()=>{
+ for(const [answer,reference,direction] of [
+  ['montana','montaña','de-es'],
+  ['montaña','la montaña','de-es'],
+  ['die Katze','der Katze','es-de'],
+  ['montaña','montañaS','de-es']
+ ]){
+  const result=compare(answer,reference,direction);
+  assert.equal(result.correct,false);
+  assert.equal(result.near,true);
+ }
+});
+test('different meanings and larger differences remain incorrect',()=>{
+ for(const [answer,reference] of [['gato','perro'],['perro','pero'],['montana','la montaña']]){
+  const result=compare(answer,reference);
+  assert.equal(result.correct,false);
+  assert.equal(result.near,false);
+ }
+});
