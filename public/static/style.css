@@ -86,6 +86,9 @@ body.studying #learn{padding:12px 14px}
 body.reviewed #reveal-answer{display:none}
 #feedback.correct{background:#e8f6df;border-color:#c8e7b8}#feedback.incorrect{background:#fff0e8;border-color:#f1d0be}
 #feedback #verdict{font-size:20px;font-weight:800}
+#answer-alternatives:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+#answer-alternatives small{flex-basis:100%;font-size:12px;letter-spacing:0;font-weight:500}
+#answer-alternatives .speech-choice{border:1px solid #c9d9c9;border-radius:20px;padding:5px 10px;min-height:36px;background:#edf5eb}
 #continue-actions{display:grid;gap:0}#continue-study{min-height:48px;font-weight:800}
 #continue-study.retry{background:#a54c32}
 #change-rating{font-size:12px;min-height:30px;padding:3px;color:var(--muted)}

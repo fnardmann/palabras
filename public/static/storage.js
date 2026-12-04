@@ -3,6 +3,28 @@ const intervals=[1,3,7,14,30,90];
 const directions=['de-es','es-de'];
 const stamp=()=>new Date().toISOString();
 const norm=s=>s.normalize('NFC').toLocaleLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
+const answerArticles={es:new Set(['el','la','los','las','un','una','unos','unas']),de:new Set(['der','die','das','den','dem','des','ein','eine','einen','einem','einer','eines'])};
+function oneEditAway(a,b){
+ if(Math.abs(a.length-b.length)>1)return false;
+ let i=0,j=0,edits=0;
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++edits>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}
+ return edits+(a.length-i)+(b.length-j)===1;
+}
+function compareAnswer(answer,reference,direction){
+ const actual=norm(String(answer||'')),expected=norm(reference);
+ if(actual===expected)return {correct:true,near:false,feedback:'Richtig!'};
+ if(!actual)return {correct:false,near:false,feedback:'Keine Antwort eingegeben.'};
+ const language=direction==='de-es'?'es':'de';
+ const withoutMarks=s=>s.normalize('NFD').replace(/\p{M}/gu,'').normalize('NFC');
+ let reason='';
+ if(withoutMarks(actual)===withoutMarks(expected))reason='Akzent oder Umlaut';
+ else{
+  const stripArticle=s=>{const words=s.split(' ');return answerArticles[language].has(words[0])?words.slice(1).join(' '):s;};
+  if(stripArticle(actual)&&stripArticle(actual)===stripArticle(expected))reason='Artikel';
+  else if(actual.length>=5&&expected.length>=5&&oneEditAway(actual,expected))reason='ein Buchstabe';
+ }
+ return reason?{correct:false,near:true,feedback:`Fast richtig: Unterschied bei ${reason}. Prüfe die Lösung und entscheide selbst.`}:{correct:false,near:false,feedback:'Abweichend von der gespeicherten Antwort. Richtige Alternativen bitte selbst bewerten.'};
+}
 // Classify by Spanish text, not the length of the German translation.
 const articles=new Set(['el','la','los','las','un','una','unos','unas','al','del']);
 function inferCategory(es){
@@ -51,7 +73,7 @@ async function localApi(path,method='GET',data){
  if(path.startsWith('/due?')||path.startsWith('/practice?')){const params=new URLSearchParams(path.split('?')[1]),d=params.get('direction'),category=params.get('category')||'all';if(!directions.includes(d)||!['all','word','phrase'].includes(category))throw Error('Ungültige Lernrichtung oder Kategorie.');const cards=await all();return path.startsWith('/practice?')?practiceCards(cards,d,category):dueCards(cards,d,category);}
  if(path==='/entries'&&method==='POST')return tx('readwrite',(a,s)=>{const x=validate(data);if(a.some(c=>duplicate(c,x)))throw Error('Diese Karte existiert bereits.');const id=crypto.randomUUID();s.add({...x,id,created:stamp(),progress:Object.fromEntries(directions.map(d=>[d,fresh()])),history:[]});return {id};});
  const m=path.match(/^\/entries\/([^/]+)(?:\/(check|review))?$/);if(!m)throw Error('Unbekannte Aktion');
- return tx(m[2]==='check'?'readonly':'readwrite',(a,s)=>{const c=a.find(x=>x.id===m[1]);if(!c)throw Error('Karte nicht gefunden.');if(method==='DELETE'){s.delete(c.id);return {deleted:true};}if(method==='PUT'){const x=validate(data);if(a.some(y=>y.id!==c.id&&duplicate(y,x)))throw Error('Diese Karte existiert bereits.');if(c.es!==x.es||c.de!==x.de)for(const d of directions)Object.assign(c.progress[d],{stage:0,due:stamp()});s.put({...c,...x});return {id:c.id};}const d=data.direction;if(!directions.includes(d))throw Error('Ungültige Lernrichtung.');if(m[2]==='check'){const reference=d==='de-es'?c.es:c.de,correct=norm(data.answer)===norm(reference);return {correct,reference,corrected:reference,note:c.note,mode:'exact',feedback:correct?'Richtig!':'Abweichend von der gespeicherten Antwort. Richtige Alternativen bitte selbst bewerten.'};}if(m[2]==='review'){const p=c.progress[d],at=stamp();if(p.reviews!==data.expected_reviews||p.due>at)throw Error('Karte wurde bereits bewertet oder ist nicht fällig.');const before=p.stage,r=data.rating;if(!['again','hard','good'].includes(r))throw Error('Ungültige Bewertung.');p.stage=r==='again'?0:r==='hard'?before:Math.min(6,before+1);p.due=new Date(Date.parse(at)+(r==='again'?600000:r==='hard'?86400000:intervals[p.stage-1]*86400000)).toISOString();p.reviews++;p.lapses+=Number(r==='again');c.history.push({direction:d,rating:r,reviewed:at,stage_before:before,stage_after:p.stage,due:p.due});s.put(c);return {stage:p.stage,due:p.due};}throw Error('Unbekannte Aktion');});
+ return tx(m[2]==='check'?'readonly':'readwrite',(a,s)=>{const c=a.find(x=>x.id===m[1]);if(!c)throw Error('Karte nicht gefunden.');if(method==='DELETE'){s.delete(c.id);return {deleted:true};}if(method==='PUT'){const x=validate(data);if(a.some(y=>y.id!==c.id&&duplicate(y,x)))throw Error('Diese Karte existiert bereits.');if(c.es!==x.es||c.de!==x.de)for(const d of directions)Object.assign(c.progress[d],{stage:0,due:stamp()});s.put({...c,...x});return {id:c.id};}const d=data.direction;if(!directions.includes(d))throw Error('Ungültige Lernrichtung.');if(m[2]==='check'){const reference=d==='de-es'?c.es:c.de,match=compareAnswer(data.answer,reference,d);return {...match,reference,corrected:reference,note:c.note,mode:'local'};}if(m[2]==='review'){const p=c.progress[d],at=stamp();if(p.reviews!==data.expected_reviews||p.due>at)throw Error('Karte wurde bereits bewertet oder ist nicht fällig.');const before=p.stage,r=data.rating;if(!['again','hard','good'].includes(r))throw Error('Ungültige Bewertung.');p.stage=r==='again'?0:r==='hard'?before:Math.min(6,before+1);p.due=new Date(Date.parse(at)+(r==='again'?600000:r==='hard'?86400000:intervals[p.stage-1]*86400000)).toISOString();p.reviews++;p.lapses+=Number(r==='again');c.history.push({direction:d,rating:r,reviewed:at,stage_before:before,stage_after:p.stage,due:p.due});s.put(c);return {stage:p.stage,due:p.due};}throw Error('Unbekannte Aktion');});
 }
 function downloadFile(name,contents,type){const url=URL.createObjectURL(new Blob([contents],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function exportJSON(){downloadFile('palabras-backup.json',JSON.stringify({version:2,cards:(await all()).map(c=>({...c,category:cardCategory(c)}))},null,2),'application/json');}
