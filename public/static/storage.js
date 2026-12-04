@@ -21,7 +21,7 @@ function dueCards(cards,d,category='all',now=stamp(),random=Math.random){
  .map(c=>({id:c.id,question:d==='de-es'?c.de:c.es,category:cardCategory(c),stage:c.progress[d].stage,reviews:c.progress[d].reviews}));
 }
 function practiceCards(cards,d,category='all',random=Math.random){
- return shuffleCards(cards.filter(c=>category==='all'||cardCategory(c)===category),random).slice(0,50)
+ return shuffleCards(cards.filter(c=>category==='all'||cardCategory(c)===category),random)
  .map(c=>({id:c.id,question:d==='de-es'?c.de:c.es,category:cardCategory(c),stage:c.progress[d].stage,reviews:c.progress[d].reviews}));
 }
 const fresh=()=>({stage:0,due:stamp(),reviews:0,lapses:0});
