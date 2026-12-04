@@ -91,14 +91,18 @@ function playSuccessSound(){
  try{
   if(!successAudio||successAudio.state!=='running')return;
   const start=successAudio.currentTime;
-  for(const [frequency,offset] of [[659,0],[880,.12]]){
-   const oscillator=successAudio.createOscillator(),gain=successAudio.createGain();
-   oscillator.type='sine';oscillator.frequency.value=frequency;
-   gain.gain.setValueAtTime(.0001,start+offset);
-   gain.gain.exponentialRampToValueAtTime(.045,start+offset+.015);
-   gain.gain.exponentialRampToValueAtTime(.0001,start+offset+.18);
-   oscillator.connect(gain);gain.connect(successAudio.destination);
-   oscillator.start(start+offset);oscillator.stop(start+offset+.19);
+  // A soft, rising F-major chime with a short bell-like decay.
+  for(const [frequency,offset] of [[349.23,0],[440,.09],[523.25,.18]]){
+   for(const [multiple,volume] of [[1,.026],[2,.004]]){
+    const oscillator=successAudio.createOscillator(),gain=successAudio.createGain();
+    const at=start+offset;
+    oscillator.type='sine';oscillator.frequency.value=frequency*multiple;
+    gain.gain.setValueAtTime(.0001,at);
+    gain.gain.exponentialRampToValueAtTime(volume,at+.008);
+    gain.gain.exponentialRampToValueAtTime(.0001,at+.19);
+    oscillator.connect(gain);gain.connect(successAudio.destination);
+    oscillator.start(at);oscillator.stop(at+.2);
+   }
   }
  }catch{}
 }
