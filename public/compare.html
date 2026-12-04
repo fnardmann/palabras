@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ed">
+  <title>Sprachvergleich · Palabras</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#24322c;font:16px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:22px 18px 70px}a{color:#196850}h1{font-size:clamp(2rem,7vw,3rem);margin:.6em 0 .2em}p{color:#526057}label{display:block;font-weight:650;margin:20px 0 7px}input,select,button{font:inherit}input,select{width:100%;padding:12px;border:1px solid #bdc9bd;border-radius:12px;background:white}button{border:0;border-radius:13px;padding:13px 20px;cursor:pointer;background:#167351;color:white;font-weight:700}button:disabled{opacity:.55;cursor:default}#stop{background:#e2eee4;color:#185238;margin-left:8px}.controls{margin:25px 0}.card{background:white;border:1px solid #dde5da;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 6px 24px #23402b0b}.card h2{font-size:1.04rem;margin:0 0 8px}.result{font-size:1.35rem;font-weight:750;overflow-wrap:anywhere;min-height:2em}.small{font-size:.89rem;color:#59675b}.error{color:#ad3028!important}.match{color:#167351}#status{min-height:1.5em}audio{width:100%;margin-top:10px}.note{font-size:.9rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:600px){.grid{grid-template-columns:1fr}}[hidden]{display:none!important}
+  </style>
+</head>
+<body><main>
+  <a href="/">← Zurück zu Palabras</a>
+  <h1>Sprachvergleich</h1>
+  <p>Sag ein spanisches Wort oder einen kurzen Satz. Palabras zeigt, was die bisherige Browser-Erkennung und Whisper aus derselben Aufnahme machen. Die Antworten werden hier nicht als richtig oder falsch bewertet.</p>
+  <label for="expected">Gesagtes Wort (optional, für deinen Vergleich)</label>
+  <input id="expected" type="text" autocomplete="off" placeholder="z. B. el perro">
+  <label for="locale">Sprache der Aufnahme</label>
+  <select id="locale"><option value="es-ES">Spanisch (Spanien)</option><option value="es-MX">Spanisch (Mexiko)</option><option value="de-DE">Deutsch</option></select>
+  <div class="controls"><button id="start" type="button">🎙 Aufnahme starten</button><button id="stop" type="button" disabled>Aufnahme beenden</button></div>
+  <p id="status" role="status" aria-live="polite">Bereit. Bitte Mikrofonzugriff erlauben.</p>
+  <div class="grid">
+    <section class="card"><h2>Browser · wie in Palabras</h2><div class="result" id="browser">–</div><div class="small" id="browser-match"></div><div class="small" id="alternatives"></div></section>
+    <section class="card"><h2>Whisper · auf deinem Gerät</h2><div class="result" id="whisper">–</div><div class="small" id="whisper-match"></div><div class="small" id="whisper-status">Beim ersten Versuch wird ein mehrsprachiges Modell geladen.</div></section>
+  </div>
+  <section class="card" id="playback" hidden><h2>Deine Aufnahme</h2><audio id="audio" controls></audio><p class="small">Wird nur für diesen Vergleich im Browser gehalten und beim Verlassen der Seite verworfen.</p></section>
+  <p class="note">Whisper lädt beim ersten Mal Modelldaten aus dem Internet. Die Audiodatei wird für Whisper im Browser verarbeitet. Die Browser-Erkennung kann Audio je nach Browser an dessen Erkennungsdienst senden. Auf älteren Handys kann Whisper langsam sein oder wegen Speichermangel scheitern.</p>
+</main><script type="module" src="/static/compare.js"></script></body></html>
