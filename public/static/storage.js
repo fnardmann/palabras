@@ -53,12 +53,23 @@ const all=()=>tx('readonly',a=>a);
 function validate(x){if(!x||typeof x.es!=='string'||typeof x.de!=='string'||!norm(x.es)||!norm(x.de)||x.es.length>500||x.de.length>500)throw Error('Ungültige Karte: Spanisch und Deutsch erforderlich.');return {es:x.es.trim(),de:x.de.trim(),category:cardCategory(x),note:typeof x.note==='string'?x.note.slice(0,1000):'',original:typeof x.original==='string'?x.original.slice(0,500):''};}
 const duplicate=(a,b)=>norm(a.es)===norm(b.es)&&norm(a.de)===norm(b.de);
 const reviewXP=rating=>rating==='good'?10:rating==='hard'?5:rating==='again'?2:0;
+// Older backups only recorded the rating; a remembered or difficult answer counts as correct.
+function cardStats(card){
+ const totals=()=>({attempts:0,correct:0,wrong:0,practice:0});
+ const byDirection=Object.fromEntries(directions.map(d=>[d,totals()])),total=totals();
+ for(const entry of Array.isArray(card.history)?card.history:[]){
+  if(!entry||!directions.includes(entry.direction)||!['good','hard','again'].includes(entry.rating))continue;
+  const correct=typeof entry.correct==='boolean'?entry.correct:entry.rating!=='again';
+  for(const stats of [total,byDirection[entry.direction]]){stats.attempts++;stats[correct?'correct':'wrong']++;if(entry.practice)stats.practice++;}
+ }
+ return {total,byDirection};
+}
 // Calendar days, not rolling 24-hour windows; DST does not break streaks.
 function dayNumber(date){return Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;}
 function gameStats(cards,now=new Date()){
  const today=dayNumber(now), days=new Set();let xp=0,todayCount=0;
  for(const card of cards)for(const review of Array.isArray(card.history)?card.history:[]){
-  if(!review||!reviewXP(review.rating)||!review.reviewed)continue;
+  if(!review||review.practice||!reviewXP(review.rating)||!review.reviewed)continue;
   const date=new Date(review.reviewed);if(!Number.isFinite(date.getTime())||date>now)continue;
   const day=dayNumber(date);days.add(day);xp+=reviewXP(review.rating);if(day===today)todayCount++;
  }
@@ -72,8 +83,8 @@ async function localApi(path,method='GET',data){
  if(path==='/stats'){const cards=await all();return {total:cards.length,game:gameStats(cards),directions:Object.fromEntries(directions.map(d=>[d,{due:cards.filter(c=>c.progress[d].due<=stamp()).length,mature:cards.filter(c=>c.progress[d].stage===6).length}]))};}
  if(path.startsWith('/due?')||path.startsWith('/practice?')){const params=new URLSearchParams(path.split('?')[1]),d=params.get('direction'),category=params.get('category')||'all';if(!directions.includes(d)||!['all','word','phrase'].includes(category))throw Error('Ungültige Lernrichtung oder Kategorie.');const cards=await all();return path.startsWith('/practice?')?practiceCards(cards,d,category):dueCards(cards,d,category);}
  if(path==='/entries'&&method==='POST')return tx('readwrite',(a,s)=>{const x=validate(data);if(a.some(c=>duplicate(c,x)))throw Error('Diese Karte existiert bereits.');const id=crypto.randomUUID();s.add({...x,id,created:stamp(),progress:Object.fromEntries(directions.map(d=>[d,fresh()])),history:[]});return {id};});
- const m=path.match(/^\/entries\/([^/]+)(?:\/(check|review))?$/);if(!m)throw Error('Unbekannte Aktion');
- return tx(m[2]==='check'?'readonly':'readwrite',(a,s)=>{const c=a.find(x=>x.id===m[1]);if(!c)throw Error('Karte nicht gefunden.');if(method==='DELETE'){s.delete(c.id);return {deleted:true};}if(method==='PUT'){const x=validate(data);if(a.some(y=>y.id!==c.id&&duplicate(y,x)))throw Error('Diese Karte existiert bereits.');if(c.es!==x.es||c.de!==x.de)for(const d of directions)Object.assign(c.progress[d],{stage:0,due:stamp()});s.put({...c,...x});return {id:c.id};}const d=data.direction;if(!directions.includes(d))throw Error('Ungültige Lernrichtung.');if(m[2]==='check'){const reference=d==='de-es'?c.es:c.de,match=compareAnswer(data.answer,reference,d);return {...match,reference,corrected:reference,note:c.note,mode:'local'};}if(m[2]==='review'){const p=c.progress[d],at=stamp();if(p.reviews!==data.expected_reviews||p.due>at)throw Error('Karte wurde bereits bewertet oder ist nicht fällig.');const before=p.stage,r=data.rating;if(!['again','hard','good'].includes(r))throw Error('Ungültige Bewertung.');p.stage=r==='again'?0:r==='hard'?before:Math.min(6,before+1);p.due=new Date(Date.parse(at)+(r==='again'?600000:r==='hard'?86400000:intervals[p.stage-1]*86400000)).toISOString();p.reviews++;p.lapses+=Number(r==='again');c.history.push({direction:d,rating:r,reviewed:at,stage_before:before,stage_after:p.stage,due:p.due});s.put(c);return {stage:p.stage,due:p.due};}throw Error('Unbekannte Aktion');});
+ const m=path.match(/^\/entries\/([^/]+)(?:\/(check|review|practice))?$/);if(!m)throw Error('Unbekannte Aktion');
+ return tx(m[2]==='check'||method==='GET'?'readonly':'readwrite',(a,s)=>{const c=a.find(x=>x.id===m[1]);if(!c)throw Error('Karte nicht gefunden.');if(method==='DELETE'){s.delete(c.id);return {deleted:true};}if(method==='PUT'){const x=validate(data);if(a.some(y=>y.id!==c.id&&duplicate(y,x)))throw Error('Diese Karte existiert bereits.');if(c.es!==x.es||c.de!==x.de)for(const d of directions)Object.assign(c.progress[d],{stage:0,due:stamp()});s.put({...c,...x});return {id:c.id};}if(method==='GET'&&!m[2])return {...c,stats:cardStats(c)};const d=data.direction;if(!directions.includes(d))throw Error('Ungültige Lernrichtung.');if(m[2]==='check'){const reference=d==='de-es'?c.es:c.de,match=compareAnswer(data.answer,reference,d);return {...match,reference,corrected:reference,note:c.note,mode:'local'};}if(m[2]==='review'||m[2]==='practice'){const p=c.progress[d],at=stamp(),r=data.rating;if(!['again','hard','good'].includes(r))throw Error('Ungültige Bewertung.');if(m[2]==='review'&&(p.reviews!==data.expected_reviews||p.due>at))throw Error('Karte wurde bereits bewertet oder ist nicht fällig.');if(m[2]==='practice'){c.history.push({direction:d,rating:r,correct:r!=='again',reviewed:at,practice:true});s.put(c);return {recorded:true};}const before=p.stage;p.stage=r==='again'?0:r==='hard'?before:Math.min(6,before+1);p.due=new Date(Date.parse(at)+(r==='again'?600000:r==='hard'?86400000:intervals[p.stage-1]*86400000)).toISOString();p.reviews++;p.lapses+=Number(r==='again');c.history.push({direction:d,rating:r,correct:r!=='again',reviewed:at,stage_before:before,stage_after:p.stage,due:p.due});s.put(c);return {stage:p.stage,due:p.due};}throw Error('Unbekannte Aktion');});
 }
 function downloadFile(name,contents,type){const url=URL.createObjectURL(new Blob([contents],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function exportJSON(){downloadFile('palabras-backup.json',JSON.stringify({version:2,cards:(await all()).map(c=>({...c,category:cardCategory(c)}))},null,2),'application/json');}

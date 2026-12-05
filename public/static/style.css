@@ -201,3 +201,17 @@ body.reviewed:has(#rating-actions:not([hidden])) main{padding-bottom:calc(185px 
 .footer-meta{font-size:11px}
 
 .learn-categories{border:0;padding:0;margin:13px 0 4px;min-width:0}.learn-categories legend{font-size:13px;font-weight:650;margin-bottom:7px}.learn-category-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.learn-category-options .check{margin:0;padding:10px 12px;border:1px solid #dce4da;border-radius:11px;background:#f8faf7;min-height:44px;cursor:pointer}.learn-category-options .check:has(input:checked){border-color:var(--accent);background:#e9f2ea;color:var(--accent)}
+
+/* A library card opens its own learning history without crowding the list. */
+.entry .entry-open{display:block;flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:4px 2px;color:var(--ink);font-weight:inherit}
+.entry .entry-open:hover strong,.entry .entry-open:focus-visible strong{color:var(--accent)}
+.entry .entry-open::after{content:'Statistik ansehen ›';display:block;color:var(--accent);font-size:11px;font-weight:650;margin-top:5px}
+.entry .entry-open[aria-expanded="true"]::after{content:'Statistik schließen ⌄'}
+.card-stats{margin:10px 0 4px;padding:14px;background:#f6f8f3;border:1px solid #e0e7dc;border-radius:12px}
+.card-stats-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.card-stat{padding:10px 5px;text-align:center;background:white;border-radius:9px}
+.card-stat strong{display:block;font-size:21px;color:var(--ink)}
+.card-stat small{display:block;letter-spacing:0}
+.card-stats-direction{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 0;font-size:12px;border-top:1px solid #e0e7dc}
+.card-stats-direction span{color:var(--muted)}
+.card-stats p{margin:8px 0 0}
