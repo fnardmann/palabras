@@ -215,3 +215,5 @@ body.reviewed:has(#rating-actions:not([hidden])) main{padding-bottom:calc(185px 
 .card-stats-direction{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px 0;font-size:12px;border-top:1px solid #e0e7dc}
 .card-stats-direction span{color:var(--muted)}
 .card-stats p{margin:8px 0 0}
+
+.studybar #accept-spoken-answer{display:block;width:100%;margin-top:5px;min-height:42px;font-size:14px;font-weight:700;color:var(--accent);text-align:center}
