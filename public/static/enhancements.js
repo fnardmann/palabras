@@ -49,12 +49,13 @@ function improvedDictate(button,field,language,onResult){
   if(!finalText){field.value=heard||previous;if(field.id==='source'&&field.value!==previous)field.dispatchEvent(new Event('input'));if(!failed)status(heard?'Vorläufiger Text. Bitte prüfen und manuell übernehmen.':'Keine Sprache erkannt. Bitte erneut versuchen.',true);return;}
   field.value=finalText;field.dispatchEvent(new Event('input'));
   const uncertain=confidence!==null&&confidence>0&&confidence<0.6;
-  const isAnswer=field.id==='answer';
-  showAlternatives(field,hypotheses,isAnswer?null:onResult);
-  if(failed||uncertain||(isAnswer&&hypotheses.some(x=>x.trim()!==finalText))){
-    status('Bitte erkannten Text prüfen oder eine andere Variante wählen.');return;
+  if(field.id==='answer'){
+   onResult?.({finalText,hypotheses,uncertain,failed,manualCheck:!!rec.manualCheck});
+   return;
   }
-  status(isAnswer&&!rec.manualCheck&&!$('auto-check').checked?'Diktat übernommen. Prüfe den Text und tippe auf „Antwort prüfen“.':'Diktat übernommen.');if(isAnswer&&rec.manualCheck)checkAnswer();else onResult?.();
+  showAlternatives(field,hypotheses,onResult);
+  if(failed||uncertain){status('Bitte erkannten Text prüfen oder eine andere Variante wählen.');return;}
+  status('Diktat übernommen.');onResult?.();
  };
  try{rec.start();}catch(e){state.recognition=null;if(field.id==='source')syncSave();button.classList.remove('listening');button.setAttribute('aria-pressed','false');status(e.message,true);}
 }
