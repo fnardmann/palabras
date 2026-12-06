@@ -126,7 +126,22 @@ function clearAutoMic(){clearTimeout(autoMicTimer);autoMicTimer=null;autoMicGene
 function canAutoMic(){
  return !!Recognition&&$('auto-mic').checked&&!document.hidden&&!$('learn').hidden&&!$('session').hidden&&$('feedback').hidden&&!!current()&&!state.recognition&&!$('answer').value.trim();
 }
-function startAnswerMic(){dictate($('mic-answer'),$('answer'),answerLang(),()=>{if($('auto-check').checked)checkAnswer();});}
+async function handleDictatedAnswer({finalText,hypotheses,uncertain,failed,manualCheck}){
+ if(manualCheck){checkAnswer();return;}
+ const token=state.run,index=state.index,item=current();
+ if(!item||!$('feedback').hidden)return;
+ if(failed){showAlternatives($('answer'),hypotheses);status('Bitte erkannten Text prüfen oder eine andere Variante wählen.');return;}
+ status('Diktat wird verglichen …');
+ try{
+  const card=await api('/entries/'+item.id);
+  if(token!==state.run||index!==state.index||current()!==item||$('answer').value.trim()!==finalText||state.recognition||state.busy||!$('feedback').hidden)return;
+  const reference=state.direction==='de-es'?card.es:card.de;
+  if(compareAnswer(finalText,reference,state.direction).correct){checkAnswer();return;}
+  showAlternatives($('answer'),hypotheses);
+  status(uncertain||hypotheses.some(x=>x.trim()!==finalText)?'Bitte erkannten Text prüfen oder eine andere Variante wählen.':'Prüfe die erkannte Antwort und tippe dann auf „Antwort prüfen“.');
+ }catch(error){if(token===state.run&&index===state.index)status(error.message,true);}
+}
+function startAnswerMic(){dictate($('mic-answer'),$('answer'),answerLang(),handleDictatedAnswer);}
 function queueAutoMic(delay=120){
  clearAutoMic();
  const token=autoMicGeneration,run=state.run,index=state.index;
