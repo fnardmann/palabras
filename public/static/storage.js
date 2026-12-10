@@ -40,11 +40,11 @@ function shuffleCards(cards,random=Math.random){
 function dueCards(cards,d,category='all',now=stamp(),random=Math.random){
  return shuffleCards(cards.filter(c=>c.progress[d].due<=now&&(category==='all'||cardCategory(c)===category))
  .sort((a,b)=>a.progress[d].due.localeCompare(b.progress[d].due)).slice(0,50),random)
- .map(c=>({id:c.id,question:d==='de-es'?c.de:c.es,category:cardCategory(c),stage:c.progress[d].stage,reviews:c.progress[d].reviews}));
+ .map(c=>({id:c.id,question:d==='de-es'?c.de:c.es,reference:d==='de-es'?c.es:c.de,category:cardCategory(c),stage:c.progress[d].stage,reviews:c.progress[d].reviews}));
 }
 function practiceCards(cards,d,category='all',random=Math.random){
  return shuffleCards(cards.filter(c=>category==='all'||cardCategory(c)===category),random)
- .map(c=>({id:c.id,question:d==='de-es'?c.de:c.es,category:cardCategory(c),stage:c.progress[d].stage,reviews:c.progress[d].reviews}));
+ .map(c=>({id:c.id,question:d==='de-es'?c.de:c.es,reference:d==='de-es'?c.es:c.de,category:cardCategory(c),stage:c.progress[d].stage,reviews:c.progress[d].reviews}));
 }
 const fresh=()=>({stage:0,due:stamp(),reviews:0,lapses:0});
 const database=new Promise((resolve,reject)=>{const r=indexedDB.open('palabras',1);r.onupgradeneeded=()=>r.result.createObjectStore('cards',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
