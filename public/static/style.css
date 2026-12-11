@@ -219,7 +219,7 @@ body.reviewed:has(#rating-actions:not([hidden])) main{padding-bottom:calc(185px 
 
 /* Show when a correct answer will advance; tapping skips the wait. */
 .studybar #continue-study.auto-advance{position:relative;overflow:hidden}
-.studybar #continue-study.auto-advance::after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#b9e8ca;animation:advance-progress 3s linear both}
+.studybar #continue-study.auto-advance::after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#b9e8ca;animation:advance-progress 2s linear both}
 @keyframes advance-progress{from{width:0}to{width:100%}}
 @media(prefers-reduced-motion:reduce){.studybar #continue-study.auto-advance::after{animation:none;display:none}}
 

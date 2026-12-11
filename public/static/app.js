@@ -92,7 +92,7 @@ function scheduleAutoAdvance(){
  autoAdvanceTimer=setTimeout(()=>{
   autoAdvanceTimer=null;
   if(token===state.run&&index===state.index&&!$('learn').hidden&&!$('session').hidden&&!$('feedback').hidden&&state.suggested==='good'&&!state.busy)rateCard('good');
- },3000);
+ },2000);
 }
 let successAudio=null;
 function prepareSuccessAudio(){
