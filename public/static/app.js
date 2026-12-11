@@ -16,7 +16,7 @@ function selectTab(tab){stopSpeech();resetDraftRequest();if(tab!=='learn')endStu
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
 async function refresh(){const s=await api('/stats');$('total').textContent=s.total;$('due-count').textContent=s.directions['de-es'].due;renderDaily(s.game);}
 function clearForm(){stopSpeech();resetDraftRequest();clearAlternatives($('source'));state.edit=null;state.original='';$('entry-form').reset();$('note-details').open=false;$('draft-title').textContent='Neue Karte';syncSave();}
-function fillForm(entry){resetDraftRequest();$('language').value='es';syncLanguages();$('source').value=entry.es;$('target').value=entry.de;$('note').value=entry.note||'';$('card-category').value=cardCategory(entry);$('note-details').open=!!entry.note;state.original=entry.original||'';syncSave();}
+function fillForm(entry){resetDraftRequest();$('language').value='es';syncLanguages();$('source').value=entry.es;$('target').value=entry.de;$('note').value=entry.note||'';$('note-details').open=!!entry.note;state.original=entry.original||'';syncSave();}
 $('clear').onclick=()=>{clearForm();status();};
 $('say-es').onclick=()=>speak($('language').value==='es'?$('source').value:$('target').value,'es');
 $('generate').onclick=()=>generateTranslated(true);
@@ -26,7 +26,7 @@ $('entry-form').onsubmit=async e=>{
  const source=$('source').value.trim(),target=$('target').value.trim(),language=$('language').value;
  if(!source||!target)return;
  resetDraftRequest();state.saving=true;syncSave();status();
- try{const item={es:language==='es'?source:target,de:language==='de'?source:target,category:$('card-category').value,note:$('note').value,original:state.original||source};await api('/entries'+(state.edit?'/'+state.edit:''),state.edit?'PUT':'POST',item);clearForm();await refresh();status('Karte gespeichert.');}
+ try{const item={es:language==='es'?source:target,de:language==='de'?source:target,note:$('note').value,original:state.original||source};await api('/entries'+(state.edit?'/'+state.edit:''),state.edit?'PUT':'POST',item);clearForm();await refresh();status('Karte gespeichert.');}
  catch(err){status(err.message,true);}
  finally{state.saving=false;syncSave();}
 };
