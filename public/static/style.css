@@ -136,8 +136,7 @@ body.studying #status:not(:empty){margin-bottom:6px}
 #answer-area #mic-answer.listening{background:#c65a39;border-color:#c65a39;border-bottom-color:#a5472d;box-shadow:0 0 0 7px #f7ded2;animation:mic-pulse 1.15s ease-in-out infinite}
 @keyframes mic-pulse{50%{box-shadow:0 0 0 12px #f7ded2}}
 .voice-hint{font-size:13px;font-weight:750;color:#17634d}
-.voice-controls:has(.listening) .voice-hint{font-size:0;color:#a5472d}
-.voice-controls:has(.listening) .voice-hint::after{content:"Ich höre zu …";font-size:13px}
+#answer-area .voice-controls:has(.listening) .voice-hint{color:#a5472d}
 #answer-area label{font-size:12px;color:var(--muted);margin:3px 0}
 #answer-area #answer{min-height:48px;line-height:1.35;border:2px solid #dce5d8;background:#fff;border-radius:13px;resize:vertical}
 body.reviewed .flashcard .question,body.reviewed #answer-area{display:none}

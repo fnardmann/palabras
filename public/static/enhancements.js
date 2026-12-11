@@ -35,7 +35,7 @@ function improvedDictate(button,field,language,onResult){
  if('speechSynthesis'in window)window.speechSynthesis.cancel();
  const rec=new Recognition();state.recognition=rec;rec.lang=language==='es'?($('speech-locale')?.value||'es-ES'):'de-DE';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=5;
  const previous=field.value; if(field.id==='source'){resetDraftRequest();syncSave();} let finalParts=[],hypotheses=[],confidence=null,failed=false,heard='';
- clearAlternatives(field);button.classList.add('listening');button.setAttribute('aria-pressed','true');status('Ich höre zu … Tippe erneut, um zu beenden.');
+ clearAlternatives(field);button.classList.add('listening');button.setAttribute('aria-pressed','true');if(field.id==='answer')setVoiceHint(true);status('Ich höre zu … Tippe erneut, um zu beenden.');
  rec.onresult=e=>{
   if(state.recognition!==rec)return;
   const partial=[];finalParts=[];hypotheses=[];confidence=null;
@@ -44,7 +44,7 @@ function improvedDictate(button,field,language,onResult){
  };
  rec.onerror=e=>{failed=true;if(state.recognition!==rec)return;const messages={'not-allowed':'Mikrofonzugriff verweigert. Erlaube das Mikrofon in Chrome.','no-speech':'Nichts gehört. Tippe erneut auf das Mikrofon oder schreibe deine Antwort.','network':'Spracherkennungsdienst nicht erreichbar. Prüfe deine Internetverbindung.','audio-capture':'Kein Mikrofon verfügbar.','aborted':'Aufnahme abgebrochen.'};status(messages[e.error]||'Spracherkennung: '+e.error,e.error!=='no-speech');};
  rec.onend=()=>{
-  if(state.recognition!==rec)return;button.classList.remove('listening');button.setAttribute('aria-pressed','false');state.recognition=null;if(field.id==='source')syncSave();
+  if(state.recognition!==rec)return;button.classList.remove('listening');button.setAttribute('aria-pressed','false');state.recognition=null;if(field.id==='answer')setVoiceHint(false);if(field.id==='source')syncSave();
   const finalText=finalParts.join(' ').trim();
   if(!finalText){field.value=heard||previous;if(field.id==='source'&&field.value!==previous)field.dispatchEvent(new Event('input'));if(!failed)status(heard?'Vorläufiger Text. Bitte prüfen und manuell übernehmen.':'Keine Sprache erkannt. Bitte erneut versuchen.',true);return;}
   field.value=finalText;field.dispatchEvent(new Event('input'));
@@ -57,7 +57,7 @@ function improvedDictate(button,field,language,onResult){
   if(failed||uncertain){status('Bitte erkannten Text prüfen oder eine andere Variante wählen.');return;}
   status('Diktat übernommen.');onResult?.();
  };
- try{rec.start();}catch(e){state.recognition=null;if(field.id==='source')syncSave();button.classList.remove('listening');button.setAttribute('aria-pressed','false');status(e.message,true);}
+ try{rec.start();}catch(e){state.recognition=null;if(field.id==='source')syncSave();button.classList.remove('listening');button.setAttribute('aria-pressed','false');if(field.id==='answer')setVoiceHint(false);status(e.message,true);}
 }
 function syncSave(){const valid=$('source').value.trim()&&$('target').value.trim();$('save-card').disabled=!valid||!!state.saving||!!state.recognition;}
 function syncLanguages(){const es=$('language').value==='es';$('source-label').textContent=es?'Spanisch':'Deutsch';$('target-label').textContent=es?'Deutsch':'Spanisch';$('source').lang=es?'es':'de';$('target').lang=es?'de':'es';}
