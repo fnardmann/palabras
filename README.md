@@ -24,7 +24,7 @@ Hier findest du deine Karten, suchst nach Begriffen und filterst nach Kategorie,
 
 ## Was die App kann
 
-- **Eigene Karten:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; Kategorie automatisch erkennen oder selbst festlegen.
+- **Eigene Karten:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; die Kategorie wird automatisch aus dem spanischen Text erkannt.
 - **Übersetzen:** Spanisch ↔ Deutsch beim Anlegen über DeepL, falls die API eingerichtet ist. Vorschläge bleiben editierbar; die Übersetzung lässt sich abschalten.
 - **Sprechen und hören:** Browser-Spracherkennung mit Live-Transkript und auswählbaren Alternativen; optionales Vorlesen. Du kannst jederzeit tippen. Die Erkennung hängt von Browser und Netzwerk ab und bewertet keine Aussprache.
 - **Wiederholen:** sechs Phasen mit Intervallen von 1, 3, 7, 14, 30 und 90 Tagen. Fällige Karten werden für die Runde gemischt. Tagesziel, XP und Serie machen den Fortschritt sichtbar.
