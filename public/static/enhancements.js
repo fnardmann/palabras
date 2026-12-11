@@ -42,7 +42,7 @@ function improvedDictate(button,field,language,onResult){
   for(let i=0;i<e.results.length;i++){const item=e.results[i];if(!item.length)continue;partial.push(item[0].transcript.trim());if(item.isFinal){finalParts.push(item[0].transcript.trim());confidence=typeof item[0].confidence==='number'?item[0].confidence:null;if(e.results.length===1)for(let j=1;j<item.length;j++)hypotheses.push(item[j].transcript);}}
   heard=partial.join(' ').trim();if(heard)field.value=heard;
  };
- rec.onerror=e=>{failed=true;if(state.recognition!==rec)return;const messages={'not-allowed':'Mikrofonzugriff verweigert. Erlaube das Mikrofon in Chrome.','no-speech':'Keine Sprache erkannt. Sprich etwas näher am Mikrofon.','network':'Spracherkennungsdienst nicht erreichbar. Prüfe deine Internetverbindung.','audio-capture':'Kein Mikrofon verfügbar.','aborted':'Aufnahme abgebrochen.'};status(messages[e.error]||'Spracherkennung: '+e.error,true);};
+ rec.onerror=e=>{failed=true;if(state.recognition!==rec)return;const messages={'not-allowed':'Mikrofonzugriff verweigert. Erlaube das Mikrofon in Chrome.','no-speech':'Nichts gehört. Tippe erneut auf das Mikrofon oder schreibe deine Antwort.','network':'Spracherkennungsdienst nicht erreichbar. Prüfe deine Internetverbindung.','audio-capture':'Kein Mikrofon verfügbar.','aborted':'Aufnahme abgebrochen.'};status(messages[e.error]||'Spracherkennung: '+e.error,e.error!=='no-speech');};
  rec.onend=()=>{
   if(state.recognition!==rec)return;button.classList.remove('listening');button.setAttribute('aria-pressed','false');state.recognition=null;if(field.id==='source')syncSave();
   const finalText=finalParts.join(' ').trim();
