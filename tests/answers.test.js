@@ -11,9 +11,23 @@ const compare=(answer,reference,direction='de-es')=>vm.runInContext('compareAnsw
 test('ordinary spelling and punctuation remain correct',()=>{
  assert.equal(compare('  ¡La MONTAÑA! ','la montaña').correct,true);
 });
-test('accent, article and one-letter differences request self assessment',()=>{
+test('Spanish accent marks are accepted in either direction',()=>{
+ for(const [answer,reference] of [
+  ['protección solar','proteccion solar'],
+  ['proteccion solar','protección solar'],
+  ['canción','cancion'],
+  ['camión','camion']
+ ]){
+  const result=compare(answer,reference);
+  assert.equal(result.correct,true);
+  assert.equal(result.near,false);
+ }
+});
+test('distinct letters, articles and one-letter differences request self assessment',()=>{
  for(const [answer,reference,direction] of [
   ['montana','montaña','de-es'],
+  ['pinguino','pingüino','de-es'],
+  ['schon','schön','es-de'],
   ['montaña','la montaña','de-es'],
   ['die Katze','der Katze','es-de'],
   ['montaña','montañaS','de-es']
@@ -30,3 +44,4 @@ test('different meanings and larger differences remain incorrect',()=>{
   assert.equal(result.near,false);
  }
 });
+
