@@ -182,6 +182,10 @@ body.reviewed:has(#rating-actions:not([hidden])) main{padding-bottom:calc(185px 
 .library-phase[data-phase="4"]{background:#ecfccb;color:#3f6212;border-color:#bef264}
 .library-phase[data-phase="5"]{background:#dcfce7;color:#166534;border-color:#86efac}
 .library-phase[data-phase="6"]{background:#166534;color:#fff;border-color:#166534}
+.flashcard{position:relative}
+.flashcard .card-phase{position:absolute;top:14px;right:16px;z-index:1;font-size:11px;font-weight:750;line-height:1.4;padding:4px 8px}
+.flashcard .question>.sectionline{padding-right:84px;justify-content:flex-start;gap:8px}
+.flashcard .question #say-question{flex-shrink:0}
 .library-direction-control{grid-column:1/-1}
 
 /* Compact, optional explanation below the main workflow. */
@@ -331,3 +335,4 @@ body.studying main{max-width:580px;padding-inline:16px}
  .flashcard-stack{margin-bottom:10px}
  #session-voice-setting{margin-bottom:8px}
 }
+.flashcard #feedback{padding-top:46px}
