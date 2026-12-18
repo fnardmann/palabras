@@ -70,6 +70,25 @@ function cardStats(card){
 }
 // Calendar days, not rolling 24-hour windows; DST does not break streaks.
 function dayNumber(date){return Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000;}
+function libraryInsights(cards,direction,category='all',now=new Date(),span=14){
+ const today=dayNumber(now),start=today-span+1;
+ const phases=Array(7).fill(0),days=Array.from({length:span},(_,i)=>({day:start+i,correct:0,wrong:0}));
+ for(const card of cards){
+  if(category!=='all'&&cardCategory(card)!==category)continue;
+  const stage=card.progress?.[direction]?.stage;
+  if(Number.isInteger(stage)&&stage>=0&&stage<=6)phases[stage]++;
+  for(const entry of Array.isArray(card.history)?card.history:[]){
+   if(!entry||entry.direction!==direction||entry.practice||!['good','hard','again'].includes(entry.rating))continue;
+   const date=new Date(entry.reviewed);
+   if(!Number.isFinite(date.getTime())||date>now)continue;
+   const index=dayNumber(date)-start;
+   if(index<0||index>=span)continue;
+   const correct=typeof entry.correct==='boolean'?entry.correct:entry.rating!=='again';
+   days[index][correct?'correct':'wrong']++;
+  }
+ }
+ return {phases,days};
+}
 function gameStats(cards,now=new Date()){
  const today=dayNumber(now), days=new Set();let xp=0,todayCount=0;
  for(const card of cards)for(const review of Array.isArray(card.history)?card.history:[]){

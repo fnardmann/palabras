@@ -35,6 +35,36 @@ async function loadEntries(){state.entries=await api('/entries');renderEntries()
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
 function action(label,fn,title){const b=node('button',label,'quiet');b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b;}
 function libraryPhase(item,direction){return item.progress?.[direction]?.stage??0;}
+function renderLibraryInsights(){
+ const direction=$('library-direction').value,category=$('library-category').value;
+ const {phases,days}=libraryInsights(state.entries,direction,category);
+ const total=phases.reduce((a,b)=>a+b,0),maxPhase=Math.max(1,...phases);
+ $('phase-summary').textContent=total+' Karten';
+ const phaseChart=$('phase-chart');phaseChart.replaceChildren();
+ phases.forEach((count,phase)=>{
+  const bar=node('span','','phase-bar');bar.style.width=(count?Math.max(3,count/maxPhase*100):0)+'%';bar.dataset.phase=String(phase);
+  const row=node('button','','phase-chart-row');row.type='button';row.title=`Phase ${phase} in der Liste anzeigen`;row.setAttribute('aria-label',`Phase ${phase}: ${count} Karten. Liste nach dieser Phase filtern.`);
+  row.append(node('span',String(phase),'phase-chart-label'),node('span','','phase-chart-track'),node('strong',String(count)));
+  row.children[1].append(bar);
+  row.onclick=()=>{$('library-phase').value=String(phase);renderEntries();$('search').scrollIntoView({behavior:'smooth',block:'start'});};
+  phaseChart.append(row);
+ });
+ const chart=$('activity-chart');chart.replaceChildren();
+ const maxDay=Math.max(1,...days.map(d=>d.correct+d.wrong));
+ const sums=days.reduce((a,d)=>({correct:a.correct+d.correct,wrong:a.wrong+d.wrong}),{correct:0,wrong:0});
+ $('activity-summary').textContent=`${sums.correct} richtig · ${sums.wrong} falsch`;
+ const formatter=new Intl.DateTimeFormat('de-DE',{day:'numeric',month:'numeric',timeZone:'UTC'});
+ days.forEach((day,i)=>{
+  const date=new Date(day.day*86400000),label=formatter.format(date),totalDay=day.correct+day.wrong;
+  const col=node('div','','activity-day');col.title=`${label}: ${day.correct} richtig, ${day.wrong} falsch`;
+  col.setAttribute('role','img');col.setAttribute('aria-label',col.title);
+  const bars=node('div','','activity-bars');
+  const correct=node('span','','activity-correct'),wrong=node('span','','activity-wrong');
+  correct.style.height=(day.correct/maxDay*100)+'%';wrong.style.height=(day.wrong/maxDay*100)+'%';
+  bars.append(correct,wrong);col.append(bars,node('small',i===0||i===days.length-1||i%3===0?label:'·'));
+  chart.append(col);
+ });
+}
 function statCell(label,value){const cell=node('div','','card-stat');cell.append(node('strong',String(value)),node('small',label));return cell;}
 function showEntryStats(root,card){
  const stats=card.stats,summary=node('div','','card-stats-summary');
@@ -48,7 +78,7 @@ function showEntryStats(root,card){
  }
  if(stats.total.practice)root.append(node('p',`Davon ${stats.total.practice}× frei geübt. Freies Üben verändert die Phase nicht.`,'subtle'));
 }
-function renderEntries(){const filter=$('search').value.toLocaleLowerCase();const category=$('library-category').value;const phase=$('library-phase')?.value??'all';const direction=$('library-direction')?.value??'de-es';const sort=$('library-sort')?.value??'newest';const items=state.entries.filter(x=>(category==='all'||cardCategory(x)===category)&&(phase==='all'||libraryPhase(x,direction)===Number(phase))&&[x.es,x.de,x.note].join(' ').toLocaleLowerCase().includes(filter));if(sort!=='newest')items.sort((a,b)=>(libraryPhase(a,direction)-libraryPhase(b,direction))*(sort==='phase-desc'?-1:1));const count=$('library-count');if(count)count.textContent=items.length+' von '+state.entries.length+' Karten';const root=$('entries');root.replaceChildren();if(!items.length){root.append(node('p',filter||category!=='all'||phase!=='all'?'Keine Treffer.':'Noch keine Karten.','empty'));return;}for(const item of items){const el=node('article','','entry');const row=node('div','','sectionline');const words=node('button','','words entry-open');words.type='button';words.setAttribute('aria-expanded','false');words.setAttribute('aria-label',`Statistik für ${item.es} anzeigen`);words.append(node('strong',item.es),node('span',item.de),node('small',cardCategory(item)==='word'?'Wort':'Phrase','subtle'));const phases=node('div','','library-phases');const stage=libraryPhase(item,direction);const label=node('small','Phase '+stage,'library-phase selected');label.dataset.phase=String(stage);label.title=direction==='de-es'?'Deutsch → Spanisch':'Spanisch → Deutsch';phases.append(label);words.append(phases);const stats=node('div','','card-stats');stats.hidden=true;words.onclick=async()=>{if(!stats.hidden){stats.hidden=true;words.setAttribute('aria-expanded','false');words.setAttribute('aria-label',`Statistik für ${item.es} anzeigen`);return;}words.disabled=true;try{const card=await api('/entries/'+item.id);showEntryStats(stats,card);stats.hidden=false;words.setAttribute('aria-expanded','true');words.setAttribute('aria-label',`Statistik für ${item.es} ausblenden`);}catch(e){status(e.message,true);}finally{words.disabled=false;}};const buttons=node('div','','actions');buttons.append(action('🔊',()=>speak(item.es,'es'),'Vorlesen'),action('✎',()=>{selectTab('add');state.edit=item.id;fillForm(item);$('draft-title').textContent='Karte ändern';},'Bearbeiten'),action('×',()=>{if(confirm('Karte und ihren Lernfortschritt wirklich löschen?'))run(buttons.querySelector('button:last-child'),async()=>{await api('/entries/'+item.id,'DELETE');await loadEntries();await refresh();});},'Löschen'));row.append(words,buttons);el.append(row,stats);if(item.note)el.append(node('p',item.note,'subtle'));root.append(el);}}
+function renderEntries(){renderLibraryInsights();const filter=$('search').value.toLocaleLowerCase();const category=$('library-category').value;const phase=$('library-phase')?.value??'all';const direction=$('library-direction')?.value??'de-es';const sort=$('library-sort')?.value??'newest';const items=state.entries.filter(x=>(category==='all'||cardCategory(x)===category)&&(phase==='all'||libraryPhase(x,direction)===Number(phase))&&[x.es,x.de,x.note].join(' ').toLocaleLowerCase().includes(filter));if(sort!=='newest')items.sort((a,b)=>(libraryPhase(a,direction)-libraryPhase(b,direction))*(sort==='phase-desc'?-1:1));const count=$('library-count');if(count)count.textContent=items.length+' von '+state.entries.length+' Karten';const root=$('entries');root.replaceChildren();if(!items.length){root.append(node('p',filter||category!=='all'||phase!=='all'?'Keine Treffer.':'Noch keine Karten.','empty'));return;}for(const item of items){const el=node('article','','entry');const row=node('div','','sectionline');const words=node('button','','words entry-open');words.type='button';words.setAttribute('aria-expanded','false');words.setAttribute('aria-label',`Statistik für ${item.es} anzeigen`);words.append(node('strong',item.es),node('span',item.de),node('small',cardCategory(item)==='word'?'Wort':'Phrase','subtle'));const phases=node('div','','library-phases');const stage=libraryPhase(item,direction);const label=node('small','Phase '+stage,'library-phase selected');label.dataset.phase=String(stage);label.title=direction==='de-es'?'Deutsch → Spanisch':'Spanisch → Deutsch';phases.append(label);words.append(phases);const stats=node('div','','card-stats');stats.hidden=true;words.onclick=async()=>{if(!stats.hidden){stats.hidden=true;words.setAttribute('aria-expanded','false');words.setAttribute('aria-label',`Statistik für ${item.es} anzeigen`);return;}words.disabled=true;try{const card=await api('/entries/'+item.id);showEntryStats(stats,card);stats.hidden=false;words.setAttribute('aria-expanded','true');words.setAttribute('aria-label',`Statistik für ${item.es} ausblenden`);}catch(e){status(e.message,true);}finally{words.disabled=false;}};const buttons=node('div','','actions');buttons.append(action('🔊',()=>speak(item.es,'es'),'Vorlesen'),action('✎',()=>{selectTab('add');state.edit=item.id;fillForm(item);$('draft-title').textContent='Karte ändern';},'Bearbeiten'),action('×',()=>{if(confirm('Karte und ihren Lernfortschritt wirklich löschen?'))run(buttons.querySelector('button:last-child'),async()=>{await api('/entries/'+item.id,'DELETE');await loadEntries();await refresh();});},'Löschen'));row.append(words,buttons);el.append(row,stats);if(item.note)el.append(node('p',item.note,'subtle'));root.append(el);}}
 $('search').oninput=renderEntries;
 $('library-category').onchange=renderEntries;
 for(const id of ['library-phase','library-direction','library-sort']){const control=$(id);if(control)control.onchange=renderEntries;}
