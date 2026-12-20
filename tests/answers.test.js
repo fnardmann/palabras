@@ -11,6 +11,13 @@ const compare=(answer,reference,direction='de-es')=>vm.runInContext('compareAnsw
 test('ordinary spelling and punctuation remain correct',()=>{
  assert.equal(compare('  ¡La MONTAÑA! ','la montaña').correct,true);
 });
+test('single Spanish vocabulary is stored lowercase while sentences retain capitals',()=>{
+ const normalize=text=>vm.runInContext('lowercaseSpanishWord('+JSON.stringify(text)+')',context);
+ assert.equal(normalize('GATO'),'gato');
+ assert.equal(normalize('LA MONTAÑA'),'la montaña');
+ assert.equal(normalize('¡Buenos días, Madrid!'),'¡Buenos días, Madrid!');
+ assert.equal(normalize('Hola'),'hola');
+});
 test('Spanish accent marks are accepted in either direction',()=>{
  for(const [answer,reference] of [
   ['protección solar','proteccion solar'],

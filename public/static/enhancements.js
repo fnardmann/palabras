@@ -22,6 +22,13 @@ async function translatePhrase(text,source,signal){
  return unique;
 }
 function clearAlternatives(field){document.getElementById(field.id+'-alternatives')?.replaceChildren();}
+function lowercaseSpanishField(field){
+ const lowered=lowercaseSpanishWord(field.value);
+ if(lowered===field.value)return;
+ const start=field.selectionStart,end=field.selectionEnd;
+ field.value=lowered;
+ field.setSelectionRange(start,end);
+}
 function showAlternatives(field,alternatives,onSelect){
  const root=document.getElementById(field.id+'-alternatives');if(!root)return;
  root.replaceChildren();const unique=[...new Set(alternatives.map(a=>a.trim()).filter(a=>a&&a!==field.value))].slice(0,4);
@@ -46,9 +53,9 @@ function improvedDictate(button,field,language,onResult){
  rec.onerror=e=>{failed=true;if(state.recognition!==rec)return;const messages={'not-allowed':'Mikrofonzugriff verweigert. Erlaube das Mikrofon in Chrome.','no-speech':'Nichts gehört. Tippe erneut auf das Mikrofon oder schreibe deine Antwort.','network':'Spracherkennungsdienst nicht erreichbar. Prüfe deine Internetverbindung.','audio-capture':'Kein Mikrofon verfügbar.','aborted':'Aufnahme abgebrochen.'};status(messages[e.error]||'Spracherkennung: '+e.error,e.error!=='no-speech');};
  rec.onend=()=>{
   if(state.recognition!==rec)return;button.classList.remove('listening');button.setAttribute('aria-pressed','false');state.recognition=null;if(field.id==='answer')setVoiceHint(false);if(field.id==='source')syncSave();
-  const finalText=finalParts.join(' ').trim();
+  let finalText=finalParts.join(' ').trim();
   if(!finalText){field.value=heard||previous;if(field.id==='source'&&field.value!==previous)field.dispatchEvent(new Event('input'));if(!failed)status(heard?'Vorläufiger Text. Bitte prüfen und manuell übernehmen.':'Keine Sprache erkannt. Bitte erneut versuchen.',true);return;}
-  field.value=finalText;field.dispatchEvent(new Event('input'));
+  field.value=finalText;field.dispatchEvent(new Event('input'));finalText=field.value.trim();
   const uncertain=confidence!==null&&confidence>0&&confidence<0.6;
   if(field.id==='answer'){
    onResult?.({finalText,hypotheses,uncertain,failed,manualCheck:!!rec.manualCheck});
@@ -61,20 +68,22 @@ function improvedDictate(button,field,language,onResult){
  try{rec.start();}catch(e){state.recognition=null;if(field.id==='source')syncSave();button.classList.remove('listening');button.setAttribute('aria-pressed','false');if(field.id==='answer')setVoiceHint(false);status(e.message,true);}
 }
 function syncSave(){const valid=$('source').value.trim()&&$('target').value.trim();$('save-card').disabled=!valid||!!state.saving||!!state.recognition;}
-function syncLanguages(){const es=$('language').value==='es';$('source-label').textContent=es?'Spanisch':'Deutsch';$('target-label').textContent=es?'Deutsch':'Spanisch';$('source').lang=es?'es':'de';$('target').lang=es?'de':'es';}
+function setSpanishKeyboard(field,spanish){field.setAttribute('autocapitalize',spanish?'none':'sentences');field.setAttribute('autocorrect',spanish?'off':'on');field.spellcheck=!spanish;}
+function syncLanguages(){const es=$('language').value==='es';$('source-label').textContent=es?'Spanisch':'Deutsch';$('target-label').textContent=es?'Deutsch':'Spanisch';$('source').lang=es?'es':'de';$('target').lang=es?'de':'es';setSpanishKeyboard($('source'),es);setSpanishKeyboard($('target'),!es);}
 function showTranslationOptions(options=[],field='target'){
+ if($(field).lang==='es')options=options.map(option=>({...option,text:lowercaseSpanishWord(option.text)}));
  displayedOptions=options;
  optionsField=field;
  if(field==='source')$('source-alternatives').insertAdjacentElement('afterend',$('translation-options'));
  else $('target').parentElement.insertAdjacentElement('afterend',$('translation-options'));
  const root=$('translation-choices');root.replaceChildren();$('translation-options').hidden=options.length<2;
  if(options.length<2)return;
- for(const option of options){const button=document.createElement('button');button.type='button';button.textContent=option.text;button.title=option.label;button.setAttribute('aria-label',option.label+': '+option.text);button.setAttribute('aria-pressed',String($(field).value.trim()===option.text.trim()));button.onclick=()=>{$(field).value=option.text;updateSelection();syncSave();};root.append(button);}
+ for(const option of options){const button=document.createElement('button');button.type='button';button.textContent=option.text;button.title=option.label;button.setAttribute('aria-label',option.label+': '+option.text);button.setAttribute('aria-pressed',String($(field).value.trim()===option.text.trim()));button.onclick=()=>{$(field).value=option.text;if($(field).lang==='es')lowercaseSpanishField($(field));updateSelection();syncSave();};root.append(button);}
 }
 function updateSelection(){Array.from($('translation-choices').children).forEach((b,i)=>b.setAttribute('aria-pressed',String($(optionsField).value.trim()===displayedOptions[i].text.trim())));}
 function resetDraftRequest(){invalidateTranslation();$('generate').disabled=false;showTranslationOptions();}
 function scheduleTranslation(){clearTimeout(translateTimer);if($('auto-translate').checked&&$('source').value.trim()&&!$('target').value.trim()&&!$('add').hidden)translateTimer=setTimeout(generateTranslated,1200);}
-function sourceChanged(){resetDraftRequest();$('target').value='';state.original=$('source').value.trim();clearAlternatives($('source'));status();syncSave();scheduleTranslation();}
+function sourceChanged(){if($('source').lang==='es')lowercaseSpanishField($('source'));resetDraftRequest();$('target').value='';state.original=$('source').value.trim();clearAlternatives($('source'));status();syncSave();scheduleTranslation();}
 async function generateTranslated(force=false){
  const reverse=force&&!$('source').value.trim()&&!!$('target').value.trim();
  const input=reverse?'target':'source',output=reverse?'source':'target';
@@ -90,7 +99,7 @@ async function generateTranslated(force=false){
  try{
   const options=await translatePhrase(text,language,controller.signal);
   if(generation!==draftGeneration||$(input).value.trim()!==text||$('language').value!==selectedLanguage)return;
-  if($(output).value===previous)$(output).value=options[0].text;
+  if($(output).value===previous){$(output).value=options[0].text;if($(output).lang==='es')lowercaseSpanishField($(output));}
   showTranslationOptions(options,output);status();syncSave();
  }catch(e){if(generation===draftGeneration)status(e.name==='AbortError'?'Übersetzung hat zu lange gedauert.':e.message+' Du kannst die Übersetzung manuell eingeben.',true);}
  finally{clearTimeout(timeout);if(generation===draftGeneration){button.disabled=false;translationAbort=null;syncSave();}}
@@ -100,6 +109,6 @@ function initEnhancements(){
  $('source').addEventListener('input',sourceChanged);
  $('language').addEventListener('change',()=>{stopSpeech();syncLanguages();sourceChanged();});
  $('auto-translate').addEventListener('change',()=>{invalidateTranslation();$('generate').disabled=false;if($('auto-translate').checked)scheduleTranslation();});
- $('target').addEventListener('input',()=>{if(optionsField==='source')resetDraftRequest();else updateSelection();syncSave();});
- $('answer').addEventListener('input',()=>clearAlternatives($('answer')));
+ $('target').addEventListener('input',()=>{if($('target').lang==='es')lowercaseSpanishField($('target'));if(optionsField==='source')resetDraftRequest();else updateSelection();syncSave();});
+ $('answer').addEventListener('input',()=>{if($('answer').lang==='es'&&current()?.category==='word')lowercaseSpanishField($('answer'));clearAlternatives($('answer'));});
 }
