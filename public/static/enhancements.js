@@ -63,7 +63,7 @@ function improvedDictate(button,field,language,onResult){
   }
   showAlternatives(field,hypotheses,onResult);
   if(failed||uncertain){status('Bitte erkannten Text prüfen oder eine andere Variante wählen.');return;}
-  status('Diktat übernommen.');onResult?.();
+  status(field.id==='source'&&!$('auto-translate').checked?'Diktat übernommen. Automatische Übersetzung ist ausgeschaltet; aktiviere sie unten oder tippe auf „Übersetzen“.':'Diktat übernommen.');onResult?.();
  };
  try{rec.start();}catch(e){state.recognition=null;if(field.id==='source')syncSave();button.classList.remove('listening');button.setAttribute('aria-pressed','false');if(field.id==='answer')setVoiceHint(false);status(e.message,true);}
 }
@@ -83,7 +83,7 @@ function showTranslationOptions(options=[],field='target'){
 function updateSelection(){Array.from($('translation-choices').children).forEach((b,i)=>b.setAttribute('aria-pressed',String($(optionsField).value.trim()===displayedOptions[i].text.trim())));}
 function resetDraftRequest(){invalidateTranslation();$('generate').disabled=false;showTranslationOptions();}
 function scheduleTranslation(){clearTimeout(translateTimer);if($('auto-translate').checked&&$('source').value.trim()&&!$('target').value.trim()&&!$('add').hidden)translateTimer=setTimeout(generateTranslated,1200);}
-function sourceChanged(){if($('source').lang==='es')lowercaseSpanishField($('source'));resetDraftRequest();$('target').value='';state.original=$('source').value.trim();clearAlternatives($('source'));status();syncSave();scheduleTranslation();}
+function sourceChanged(){if($('source').lang==='es')lowercaseSpanishField($('source'));resetDraftRequest();$('target').value='';state.original=$('source').value.trim();clearAlternatives($('source'));status($('auto-translate').checked?'':'Automatische Übersetzung ist ausgeschaltet. Aktiviere sie unten oder tippe auf „Übersetzen“.');syncSave();scheduleTranslation();}
 async function generateTranslated(force=false){
  const reverse=force&&!$('source').value.trim()&&!!$('target').value.trim();
  const input=reverse?'target':'source',output=reverse?'source':'target';
@@ -105,10 +105,12 @@ async function generateTranslated(force=false){
  finally{clearTimeout(timeout);if(generation===draftGeneration){button.disabled=false;translationAbort=null;syncSave();}}
 }
 function initEnhancements(){
+ // Browsers can restore a previously unchecked form control despite the checked HTML default.
+ $('auto-translate').checked=true;
  syncLanguages();syncSave();
  $('source').addEventListener('input',sourceChanged);
  $('language').addEventListener('change',()=>{stopSpeech();syncLanguages();sourceChanged();});
- $('auto-translate').addEventListener('change',()=>{invalidateTranslation();$('generate').disabled=false;if($('auto-translate').checked)scheduleTranslation();});
+ $('auto-translate').addEventListener('change',()=>{invalidateTranslation();$('generate').disabled=false;if($('auto-translate').checked){status();scheduleTranslation();}else status('Automatische Übersetzung ist ausgeschaltet. Tippe auf „Übersetzen“ für eine einzelne Übersetzung.');});
  $('target').addEventListener('input',()=>{if($('target').lang==='es')lowercaseSpanishField($('target'));if(optionsField==='source')resetDraftRequest();else updateSelection();syncSave();});
  $('answer').addEventListener('input',()=>{if($('answer').lang==='es'&&current()?.category==='word')lowercaseSpanishField($('answer'));clearAlternatives($('answer'));});
 }
