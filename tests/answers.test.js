@@ -18,6 +18,16 @@ test('single Spanish vocabulary is stored lowercase while sentences retain capit
  assert.equal(normalize('¡Buenos días, Madrid!'),'¡Buenos días, Madrid!');
  assert.equal(normalize('Hola'),'hola');
 });
+test('German article plus noun is capitalized without guessing ambiguous words',()=>{
+ const normalize=text=>vm.runInContext('capitalizeGermanNounWithArticle('+JSON.stringify(text)+')',context);
+ assert.equal(normalize('die katze'),'die Katze');
+ assert.equal(normalize('Der hund'),'Der Hund');
+ assert.equal(normalize('ein schönes Haus'),'ein schönes Haus');
+ assert.equal(normalize('schlafen'),'schlafen');
+ assert.equal(normalize('Schlafen'),'Schlafen');
+ assert.equal(normalize('schön'),'schön');
+ assert.equal(normalize('laufen nach Hause'),'laufen nach Hause');
+});
 test('Spanish accent marks are accepted in either direction',()=>{
  for(const [answer,reference] of [
   ['protección solar','proteccion solar'],

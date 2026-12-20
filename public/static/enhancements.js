@@ -29,6 +29,14 @@ function lowercaseSpanishField(field){
  field.value=lowered;
  field.setSelectionRange(start,end);
 }
+function normalizeGermanField(field){
+ const normalized=capitalizeGermanNounWithArticle(field.value);
+ if(normalized===field.value)return;
+ const start=field.selectionStart,end=field.selectionEnd;
+ field.value=normalized;
+ field.setSelectionRange(start,end);
+}
+function normalizeDraftField(field){if(field.lang==='es')lowercaseSpanishField(field);else normalizeGermanField(field);}
 function showAlternatives(field,alternatives,onSelect){
  const root=document.getElementById(field.id+'-alternatives');if(!root)return;
  root.replaceChildren();const unique=[...new Set(alternatives.map(a=>a.trim()).filter(a=>a&&a!==field.value))].slice(0,4);
@@ -71,19 +79,19 @@ function syncSave(){const valid=$('source').value.trim()&&$('target').value.trim
 function setSpanishKeyboard(field,spanish){field.setAttribute('autocapitalize',spanish?'none':'sentences');field.setAttribute('autocorrect',spanish?'off':'on');field.spellcheck=!spanish;}
 function syncLanguages(){const es=$('language').value==='es';$('source-label').textContent=es?'Spanisch':'Deutsch';$('target-label').textContent=es?'Deutsch':'Spanisch';$('source').lang=es?'es':'de';$('target').lang=es?'de':'es';setSpanishKeyboard($('source'),es);setSpanishKeyboard($('target'),!es);}
 function showTranslationOptions(options=[],field='target'){
- if($(field).lang==='es')options=options.map(option=>({...option,text:lowercaseSpanishWord(option.text)}));
+ options=options.map(option=>({...option,text:$(field).lang==='es'?lowercaseSpanishWord(option.text):capitalizeGermanNounWithArticle(option.text)}));
  displayedOptions=options;
  optionsField=field;
  if(field==='source')$('source-alternatives').insertAdjacentElement('afterend',$('translation-options'));
  else $('target').parentElement.insertAdjacentElement('afterend',$('translation-options'));
  const root=$('translation-choices');root.replaceChildren();$('translation-options').hidden=options.length<2;
  if(options.length<2)return;
- for(const option of options){const button=document.createElement('button');button.type='button';button.textContent=option.text;button.title=option.label;button.setAttribute('aria-label',option.label+': '+option.text);button.setAttribute('aria-pressed',String($(field).value.trim()===option.text.trim()));button.onclick=()=>{$(field).value=option.text;if($(field).lang==='es')lowercaseSpanishField($(field));updateSelection();syncSave();};root.append(button);}
+ for(const option of options){const button=document.createElement('button');button.type='button';button.textContent=option.text;button.title=option.label;button.setAttribute('aria-label',option.label+': '+option.text);button.setAttribute('aria-pressed',String($(field).value.trim()===option.text.trim()));button.onclick=()=>{$(field).value=option.text;normalizeDraftField($(field));updateSelection();syncSave();};root.append(button);}
 }
 function updateSelection(){Array.from($('translation-choices').children).forEach((b,i)=>b.setAttribute('aria-pressed',String($(optionsField).value.trim()===displayedOptions[i].text.trim())));}
 function resetDraftRequest(){invalidateTranslation();$('generate').disabled=false;showTranslationOptions();}
 function scheduleTranslation(){clearTimeout(translateTimer);if($('auto-translate').checked&&$('source').value.trim()&&!$('target').value.trim()&&!$('add').hidden)translateTimer=setTimeout(generateTranslated,1200);}
-function sourceChanged(){if($('source').lang==='es')lowercaseSpanishField($('source'));resetDraftRequest();$('target').value='';state.original=$('source').value.trim();clearAlternatives($('source'));status($('auto-translate').checked?'':'Automatische Übersetzung ist ausgeschaltet. Aktiviere sie unten oder tippe auf „Übersetzen“.');syncSave();scheduleTranslation();}
+function sourceChanged(){normalizeDraftField($('source'));resetDraftRequest();$('target').value='';state.original=$('source').value.trim();clearAlternatives($('source'));status($('auto-translate').checked?'':'Automatische Übersetzung ist ausgeschaltet. Aktiviere sie unten oder tippe auf „Übersetzen“.');syncSave();scheduleTranslation();}
 async function generateTranslated(force=false){
  const reverse=force&&!$('source').value.trim()&&!!$('target').value.trim();
  const input=reverse?'target':'source',output=reverse?'source':'target';
@@ -99,7 +107,7 @@ async function generateTranslated(force=false){
  try{
   const options=await translatePhrase(text,language,controller.signal);
   if(generation!==draftGeneration||$(input).value.trim()!==text||$('language').value!==selectedLanguage)return;
-  if($(output).value===previous){$(output).value=options[0].text;if($(output).lang==='es')lowercaseSpanishField($(output));}
+  if($(output).value===previous){$(output).value=options[0].text;normalizeDraftField($(output));}
   showTranslationOptions(options,output);status();syncSave();
  }catch(e){if(generation===draftGeneration)status(e.name==='AbortError'?'Übersetzung hat zu lange gedauert.':e.message+' Du kannst die Übersetzung manuell eingeben.',true);}
  finally{clearTimeout(timeout);if(generation===draftGeneration){button.disabled=false;translationAbort=null;syncSave();}}
@@ -111,6 +119,6 @@ function initEnhancements(){
  $('source').addEventListener('input',sourceChanged);
  $('language').addEventListener('change',()=>{stopSpeech();syncLanguages();sourceChanged();});
  $('auto-translate').addEventListener('change',()=>{invalidateTranslation();$('generate').disabled=false;if($('auto-translate').checked){status();scheduleTranslation();}else status('Automatische Übersetzung ist ausgeschaltet. Tippe auf „Übersetzen“ für eine einzelne Übersetzung.');});
- $('target').addEventListener('input',()=>{if($('target').lang==='es')lowercaseSpanishField($('target'));if(optionsField==='source')resetDraftRequest();else updateSelection();syncSave();});
+ $('target').addEventListener('input',()=>{normalizeDraftField($('target'));if(optionsField==='source')resetDraftRequest();else updateSelection();syncSave();});
  $('answer').addEventListener('input',()=>{if($('answer').lang==='es'&&current()?.category==='word')lowercaseSpanishField($('answer'));clearAlternatives($('answer'));});
 }

@@ -37,6 +37,10 @@ function inferCategory(es){
 }
 function cardCategory(c){return c.category==='word'||c.category==='phrase'?c.category:inferCategory(c.es);}
 function lowercaseSpanishWord(text){return inferCategory(text)==='word'?text.toLocaleLowerCase('es'):text;}
+function capitalizeGermanNounWithArticle(text){
+ const match=/^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines)(\s+)(\p{L})([\p{L}\p{M}-]*)$/iu.exec(text);
+ return match?match[1]+match[2]+match[3].toLocaleUpperCase('de')+match[4]:text;
+}
 function shuffleCards(cards,random=Math.random){
  const result=cards.slice();
  for(let i=result.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
@@ -55,7 +59,8 @@ const fresh=()=>({stage:0,due:stamp(),reviews:0,lapses:0});
 const database=new Promise((resolve,reject)=>{const r=indexedDB.open('palabras',1);r.onupgradeneeded=()=>r.result.createObjectStore('cards',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
 async function tx(mode,fn){const db=await database;return new Promise((resolve,reject)=>{const t=db.transaction('cards',mode),s=t.objectStore('cards');let result, failure; t.oncomplete=()=>resolve(result);t.onabort=()=>reject(failure||t.error||Error('Speichern fehlgeschlagen'));t.onerror=()=>{};const r=s.getAll();r.onsuccess=()=>{try{result=fn(r.result,s);}catch(e){failure=e;t.abort();}};});}
 const all=()=>tx('readonly',a=>a);
-function validate(x){if(!x||typeof x.es!=='string'||typeof x.de!=='string'||!norm(x.es)||!norm(x.de)||x.es.length>500||x.de.length>500)throw Error('Ungültige Karte: Spanisch und Deutsch erforderlich.');return {es:lowercaseSpanishWord(x.es.trim()),de:x.de.trim(),category:cardCategory(x),note:typeof x.note==='string'?x.note.slice(0,1000):'',original:typeof x.original==='string'?x.original.slice(0,500):''};}
+const normalizeExistingGermanNouns=()=>tx('readwrite',(cards,store)=>{for(const card of cards){const de=capitalizeGermanNounWithArticle(card.de);if(de!==card.de)store.put({...card,de});}});
+function validate(x){if(!x||typeof x.es!=='string'||typeof x.de!=='string'||!norm(x.es)||!norm(x.de)||x.es.length>500||x.de.length>500)throw Error('Ungültige Karte: Spanisch und Deutsch erforderlich.');return {es:lowercaseSpanishWord(x.es.trim()),de:capitalizeGermanNounWithArticle(x.de.trim()),category:cardCategory(x),note:typeof x.note==='string'?x.note.slice(0,1000):'',original:typeof x.original==='string'?x.original.slice(0,500):''};}
 const duplicate=(a,b)=>norm(a.es)===norm(b.es)&&norm(a.de)===norm(b.de);
 const reviewXP=rating=>rating==='good'?10:rating==='hard'?5:rating==='again'?2:0;
 // Older backups only recorded the rating; a remembered or difficult answer counts as correct.
