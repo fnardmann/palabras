@@ -18,6 +18,17 @@ $('total-shortcut').onclick=()=>selectTab('library');
 async function refresh(){const s=await api('/stats');$('total').textContent=s.total;$('due-count').textContent=s.directions['de-es'].due;renderDaily(s.game);}
 function clearForm(){stopSpeech();resetDraftRequest();clearAlternatives($('source'));state.edit=null;state.original='';$('entry-form').reset();$('note-details').open=false;$('draft-title').textContent='Neue Karte';syncSave();}
 function fillForm(entry){resetDraftRequest();$('language').value='es';syncLanguages();$('source').value=lowercaseSpanishWord(entry.es);$('target').value=entry.de;$('note').value=entry.note||'';$('note-details').open=!!entry.note;state.original=entry.original||'';syncSave();}
+function draftCard(){const source=$('source').value.trim(),target=$('target').value.trim();return $('language').value==='es'?{es:source,de:target}:{es:target,de:source};}
+function matchingCards(cards,item,editId){return cards.filter(card=>card.id!==editId&&norm(card.es)===norm(item.es));}
+function updateDuplicateWarning(){
+ const warning=$('duplicate-warning'),item=draftCard();warning.hidden=true;warning.textContent='';
+ if(!item.es)return;
+ const matches=matchingCards(state.entries,item,state.edit);
+ if(!matches.length)return;
+ const identical=item.de&&matches.some(card=>duplicate(card,item));
+ warning.textContent=identical?'Diese Karte existiert bereits. Sie kann nicht erneut gespeichert werden.':`„${matches[0].es}“ ist bereits als Karte gespeichert (${matches.map(card=>card.de).join(', ')}). Prüfe, ob du eine weitere Übersetzung anlegen möchtest.`;
+ warning.hidden=false;
+}
 $('clear').onclick=()=>{clearForm();status();};
 $('say-es').onclick=()=>speak($('language').value==='es'?$('source').value:$('target').value,'es');
 $('generate').onclick=()=>generateTranslated(true);
@@ -27,11 +38,25 @@ $('entry-form').onsubmit=async e=>{
  const source=$('source').value.trim(),target=$('target').value.trim(),language=$('language').value;
  if(!source||!target)return;
  resetDraftRequest();state.saving=true;syncSave();status();
- try{const item={es:language==='es'?source:target,de:language==='de'?source:target,note:$('note').value,original:state.original||source};await api('/entries'+(state.edit?'/'+state.edit:''),state.edit?'PUT':'POST',item);clearForm();await refresh();status('Karte gespeichert.');}
+ try{
+  const item={es:language==='es'?source:target,de:language==='de'?source:target,note:$('note').value,original:state.original||source};
+  // Read the latest cards before asking for confirmation, including changes from another tab.
+  state.entries=await api('/entries');updateDuplicateWarning();
+  const matches=matchingCards(state.entries,item,state.edit);
+  if(matches.some(card=>duplicate(card,item)))throw Error('Diese Karte existiert bereits.');
+  const existing=state.edit?state.entries.find(card=>card.id===state.edit):null;
+  if(state.edit&&!existing)throw Error('Karte nicht mehr gefunden. Bitte die Sammlung neu laden.');
+  if(existing&&(existing.es!==lowercaseSpanishWord(item.es)||existing.de!==capitalizeGermanNounWithArticle(item.de))){
+   if(!confirm(`Diese Änderung überschreibt die bisherige Karte:\n${existing.es} → ${existing.de}\n\nNeu: ${item.es} → ${item.de}\n\nDer Lernstand beider Richtungen wird auf Phase 0 zurückgesetzt. Änderung speichern?`))return;
+  }else if(!existing&&matches.length){
+   if(!confirm(`„${item.es}“ ist bereits mit ${matches.map(card=>`„${card.de}“`).join(', ')} gespeichert. Eine weitere Karte mit „${item.de}“ anlegen?`))return;
+  }
+  await api('/entries'+(state.edit?'/'+state.edit:''),state.edit?'PUT':'POST',item);clearForm();await loadEntries();await refresh();status('Karte gespeichert.');
+ }
  catch(err){status(err.message,true);}
  finally{state.saving=false;syncSave();}
 };
-async function loadEntries(){state.entries=await api('/entries');renderEntries();}
+async function loadEntries(){state.entries=await api('/entries');renderEntries();updateDuplicateWarning();}
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
 function action(label,fn,title){const b=node('button',label,'quiet');b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b;}
 function libraryPhase(item,direction){return item.progress?.[direction]?.stage??0;}
@@ -222,7 +247,7 @@ $('continue-study').onclick=()=>rateCard(state.suggested);
 $('accept-spoken-answer').onclick=()=>rateCard('good');
 async function rateCard(rating){if(state.busy||!current()||$('feedback').hidden)return;if(state.hintUsed)rating='again';clearAutoAdvance();state.busy=true;const token=state.run,item=current();document.querySelectorAll('[data-rating],#continue-study,#change-rating,#accept-spoken-answer').forEach(x=>x.disabled=true);try{await api(`/entries/${item.id}/${state.practice?'practice':'review'}`,'POST',{direction:state.direction,rating,expected_reviews:item.reviews});if(token!==state.run)return;recordGame(rating);state.index++;status();showCard();if(!state.practice)refresh().catch(e=>{if(token===state.run)status(e.message,true);});}catch(e){if(token===state.run)status(e.message,true);}finally{state.busy=false;document.querySelectorAll('[data-rating],#continue-study,#change-rating,#accept-spoken-answer').forEach(x=>x.disabled=false);}}
 document.querySelectorAll('[data-rating]').forEach(b=>b.onclick=()=>rateCard(b.dataset.rating));
-async function init(){try{const c=await api('/config');state.ai=c.ai;state.intervals=c.intervals;$('ai-status').textContent='Lokal gespeichert';$('speech-status').textContent=Recognition?'Browser-Sprache verfügbar':'Tastaturdiktat nutzen';await normalizeExistingGermanNouns();await refresh();}catch(e){status(e.message,true);}}
+async function init(){try{const c=await api('/config');state.ai=c.ai;state.intervals=c.intervals;$('ai-status').textContent='Lokal gespeichert';$('speech-status').textContent=Recognition?'Browser-Sprache verfügbar':'Tastaturdiktat nutzen';await normalizeExistingGermanNouns();await loadEntries();await refresh();}catch(e){status(e.message,true);}}
 $('export-json').onclick=()=>run($('export-json'),exportJSON);
 $('export-csv').onclick=()=>run($('export-csv'),exportCSV);
 $('import-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const r=await importFile(file);await loadEntries();await refresh();status(`${r.added} importiert, ${r.skipped} Dubletten übersprungen.`);}catch(err){status(err.message,true);}finally{e.target.value='';}};
