@@ -18,6 +18,7 @@ body.adding nav{margin-bottom:8px}body.adding nav button{padding:8px 3px}
 body.adding #status:not(:empty){padding:6px 9px;margin:5px 0;font-size:12px}
 .savebar{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#f6f4ed;border-top:1px solid var(--line);padding:8px max(18px,calc((100vw - 612px)/2)) calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 14px #273e2510}
 .savebar button{margin:0;min-height:46px}
+.duplicate-warning{margin:9px 0 2px;padding:9px 11px;background:#fff2df;border:1px solid #e8c68a;border-radius:10px;color:#754613;font-size:13px;overflow-wrap:anywhere}
 @media(min-width:700px){body.adding main{padding-top:24px}#add{padding:18px 22px}}
 
 /* v0.6: compact shared visual system and focus-mode review */

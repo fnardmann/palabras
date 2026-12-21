@@ -75,7 +75,7 @@ function improvedDictate(button,field,language,onResult){
  };
  try{rec.start();}catch(e){state.recognition=null;if(field.id==='source')syncSave();button.classList.remove('listening');button.setAttribute('aria-pressed','false');if(field.id==='answer')setVoiceHint(false);status(e.message,true);}
 }
-function syncSave(){const valid=$('source').value.trim()&&$('target').value.trim();$('save-card').disabled=!valid||!!state.saving||!!state.recognition;}
+function syncSave(){const valid=$('source').value.trim()&&$('target').value.trim();$('save-card').disabled=!valid||!!state.saving||!!state.recognition;updateDuplicateWarning();}
 function setSpanishKeyboard(field,spanish){field.setAttribute('autocapitalize',spanish?'none':'sentences');field.setAttribute('autocorrect',spanish?'off':'on');field.spellcheck=!spanish;}
 function syncLanguages(){const es=$('language').value==='es';$('source-label').textContent=es?'Spanisch':'Deutsch';$('target-label').textContent=es?'Deutsch':'Spanisch';$('source').lang=es?'es':'de';$('target').lang=es?'de':'es';setSpanishKeyboard($('source'),es);setSpanishKeyboard($('target'),!es);}
 function showTranslationOptions(options=[],field='target'){
