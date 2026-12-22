@@ -369,6 +369,8 @@ body.studying main{max-width:580px;padding-inline:16px}
 #answer-area .hint-button:active{background:#dcebdd}
 .answer-hint{align-self:flex-start;max-width:100%;margin:0 0 8px;padding:5px 10px;border:1px solid #cfe2d2;border-radius:9px;background:#f1f8f0;color:#245a40;font-size:17px;font-weight:700;letter-spacing:.04em;overflow-wrap:anywhere}
 .word-packs{margin:24px 0 12px;padding:18px;border:1px solid #dce5dc;border-radius:15px;background:#f7faf6}
+.word-packs summary{cursor:pointer;color:#214e38;font-weight:700;font-size:17px}
+.word-packs summary::marker{color:#17634d}
 .word-packs h3{margin:5px 0 0;color:#214e38;font-family:Georgia,serif;font-size:21px}
 .word-packs p{margin:6px 0 13px}
 .word-pack-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}

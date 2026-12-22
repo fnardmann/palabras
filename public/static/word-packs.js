@@ -10,5 +10,7 @@ const WORD_PACKS=[
  {id:'colors',title:'Farben',description:'17 Farben · Grundformen (z. B. rojo → roja)',entries:[
   ['rojo','rot'],['azul','blau'],['verde','grün'],['amarillo','gelb'],['naranja','orange'],['rosa','rosa'],['morado','lila'],['violeta','violett'],['negro','schwarz'],['blanco','weiß'],['gris','grau'],['marrón','braun'],['beige','beige'],['turquesa','türkis'],['celeste','hellblau'],['dorado','golden'],['plateado','silbern']]},
  {id:'question-words',title:'Fragewörter',description:'11 häufige Fragen',category:'word',entries:[
-  ['qué','was'],['quién','wer'],['cuándo','wann'],['dónde','wo'],['adónde','wohin'],['de dónde','woher'],['cómo','wie'],['por qué','warum'],['cuál','welcher'],['cuánto','wie viel'],['cuántos','wie viele']]}
+  ['qué','was'],['quién','wer'],['cuándo','wann'],['dónde','wo'],['adónde','wohin'],['de dónde','woher'],['cómo','wie'],['por qué','warum'],['cuál','welcher'],['cuánto','wie viel'],['cuántos','wie viele']]},
+ {id:'body-parts',title:'Körperteile',description:'24 Körperteile · mit Artikel',category:'word',entries:[
+  ['la cabeza','der Kopf'],['el pelo','das Haar'],['la cara','das Gesicht'],['el ojo','das Auge'],['la oreja','das Ohr'],['la nariz','die Nase'],['la boca','der Mund'],['el diente','der Zahn'],['la lengua','die Zunge'],['el cuello','der Hals'],['el hombro','die Schulter'],['el brazo','der Arm'],['el codo','der Ellenbogen'],['la mano','die Hand'],['el dedo','der Finger'],['el pecho','die Brust'],['la espalda','der Rücken'],['el vientre','der Bauch'],['la cadera','die Hüfte'],['la pierna','das Bein'],['la rodilla','das Knie'],['el pie','der Fuß'],['el dedo del pie','der Zeh'],['el corazón','das Herz']]}
 ];
