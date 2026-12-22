@@ -39,7 +39,7 @@ function normalizeGermanField(field){
 function normalizeDraftField(field){if(field.lang==='es')lowercaseSpanishField(field);else normalizeGermanField(field);}
 function showAlternatives(field,alternatives,onSelect){
  const root=document.getElementById(field.id+'-alternatives');if(!root)return;
- root.replaceChildren();const unique=[...new Set(alternatives.map(a=>a.trim()).filter(a=>a&&a!==field.value))].slice(0,4);
+ root.replaceChildren();const unique=spokenCandidates(field.value,alternatives).slice(1,5);
  if(field.id==='answer'){const hint=document.createElement('small');hint.textContent='Erkanntes Diktat: Prüfe oder korrigiere den Text vor der Bewertung.';root.append(hint);}
  if(!unique.length)return;
  const label=document.createElement('small');label.textContent='Andere erkannte Varianten:';root.append(label);
@@ -62,7 +62,13 @@ function improvedDictate(button,field,language,onResult){
  rec.onend=()=>{
   if(state.recognition!==rec)return;button.classList.remove('listening');button.setAttribute('aria-pressed','false');state.recognition=null;if(field.id==='answer')setVoiceHint(false);if(field.id==='source')syncSave();
   let finalText=finalParts.join(' ').trim();
-  if(!finalText){field.value=heard||previous;if(field.id==='source'&&field.value!==previous)field.dispatchEvent(new Event('input'));if(!failed)status(heard?'Vorläufiger Text. Bitte prüfen und manuell übernehmen.':'Keine Sprache erkannt. Bitte erneut versuchen.',true);return;}
+  if(!finalText){
+   field.value=heard||previous;
+   if(field.id==='source'&&field.value!==previous)field.dispatchEvent(new Event('input'));
+   if(field.id==='answer'&&rec.manualCheck&&field.value.trim()){onResult?.({finalText:field.value.trim(),hypotheses:[],uncertain:true,failed,manualCheck:true});return;}
+   if(!failed)status(heard?'Vorläufiger Text. Bitte prüfen und manuell übernehmen.':'Keine Sprache erkannt. Bitte erneut versuchen.',true);
+   return;
+  }
   field.value=finalText;field.dispatchEvent(new Event('input'));finalText=field.value.trim();
   const uncertain=confidence!==null&&confidence>0&&confidence<0.6;
   if(field.id==='answer'){

@@ -29,6 +29,17 @@ function compareAnswer(answer,reference,direction){
  }
  return reason?{correct:false,near:true,feedback:`Fast richtig: Unterschied bei ${reason}. Prüfe die Lösung und entscheide selbst.`}:{correct:false,near:false,feedback:'Abweichend von der gespeicherten Antwort. Richtige Alternativen bitte selbst bewerten.'};
 }
+// Keep the recognizer's order. An alternative is a suggestion, not proof of what was said.
+function spokenCandidates(primary,alternatives=[]){
+ const seen=new Set(),candidates=[];
+ for(const candidate of [primary,...alternatives]){
+  if(typeof candidate!=='string')continue;
+  const text=candidate.trim(),key=norm(text);
+  if(!key||seen.has(key))continue;
+  seen.add(key);candidates.push(text);
+ }
+ return candidates;
+}
 // Classify by Spanish text, not the length of the German translation.
 const articles=new Set(['el','la','los','las','un','una','unos','unas','al','del']);
 function inferCategory(es){

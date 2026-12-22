@@ -62,3 +62,8 @@ test('different meanings and larger differences remain incorrect',()=>{
  }
 });
 
+test('spoken alternatives retain order and ignore duplicate punctuation or casing',()=>{
+ const candidates=vm.runInContext("spokenCandidates('¡GATO!', ['gato', 'perro', ' Perro ', 'la gata'])",context);
+ assert.deepEqual(Array.from(candidates),['¡GATO!','perro','la gata']);
+});
+
