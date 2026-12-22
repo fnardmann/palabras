@@ -188,13 +188,19 @@ async function handleDictatedAnswer({finalText,hypotheses,uncertain,failed,manua
  if(manualCheck){checkAnswer();return;}
  const token=state.run,index=state.index,item=current();
  if(!item||!$('feedback').hidden)return;
- if(failed){showAlternatives($('answer'),hypotheses);status('Bitte erkannten Text prüfen oder eine andere Variante wählen.');return;}
- status('Diktat wird verglichen …');
  try{
   if(token!==state.run||index!==state.index||current()!==item||$('answer').value.trim()!==finalText||state.recognition||state.busy||!$('feedback').hidden)return;
-  if(compareAnswer(finalText,item.reference,state.direction).correct){checkAnswer();return;}
-  showAlternatives($('answer'),hypotheses);
-  status(uncertain||hypotheses.some(x=>x.trim()!==finalText)?'Bitte erkannten Text prüfen oder eine andere Variante wählen.':'Prüfe die erkannte Antwort und tippe dann auf „Antwort prüfen“.');
+  const candidates=spokenCandidates(finalText,hypotheses);
+  if(!failed&&compareAnswer(finalText,item.reference,state.direction).correct){checkAnswer();return;}
+  const alternativeMatches=!failed&&candidates.slice(1).some(text=>compareAnswer(text,item.reference,state.direction).correct);
+  showAlternatives($('answer'),candidates.slice(1),()=>{
+   if(token!==state.run||index!==state.index||current()!==item||state.recognition||state.busy||!$('feedback').hidden)return;
+   if(!failed&&compareAnswer($('answer').value,item.reference,state.direction).correct)checkAnswer();
+   else status('Prüfe die erkannte Antwort oder sprich noch einmal.');
+  });
+  if(failed)status('Erkennung unterbrochen. Prüfe den Text oder sprich noch einmal.',true);
+  else if(alternativeMatches)status('Mehrere Erkennungen möglich. Wähle, was du gesagt hast.');
+  else status(uncertain||candidates.length>1?'Prüfe die erkannte Antwort oder wähle eine Variante.':'Prüfe die erkannte Antwort oder sprich noch einmal.');
  }catch(error){if(token===state.run&&index===state.index)status(error.message,true);}
 }
 function startAnswerMic(){dictate($('mic-answer'),$('answer'),answerLang(),handleDictatedAnswer);}
