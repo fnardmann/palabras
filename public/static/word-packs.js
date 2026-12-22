@@ -6,5 +6,9 @@ const WORD_PACKS=[
  {id:'weekdays',title:'Wochentage',description:'Montag bis Sonntag',entries:[
   ['el lunes','der Montag'],['el martes','der Dienstag'],['el miércoles','der Mittwoch'],['el jueves','der Donnerstag'],['el viernes','der Freitag'],['el sábado','der Samstag'],['el domingo','der Sonntag']]},
  {id:'months',title:'Monate',description:'Januar bis Dezember',entries:[
-  ['enero','der Januar'],['febrero','der Februar'],['marzo','der März'],['abril','der April'],['mayo','der Mai'],['junio','der Juni'],['julio','der Juli'],['agosto','der August'],['septiembre','der September'],['octubre','der Oktober'],['noviembre','der November'],['diciembre','der Dezember']]}
+  ['enero','der Januar'],['febrero','der Februar'],['marzo','der März'],['abril','der April'],['mayo','der Mai'],['junio','der Juni'],['julio','der Juli'],['agosto','der August'],['septiembre','der September'],['octubre','der Oktober'],['noviembre','der November'],['diciembre','der Dezember']]},
+ {id:'colors',title:'Farben',description:'17 Farben · Grundformen (z. B. rojo → roja)',entries:[
+  ['rojo','rot'],['azul','blau'],['verde','grün'],['amarillo','gelb'],['naranja','orange'],['rosa','rosa'],['morado','lila'],['violeta','violett'],['negro','schwarz'],['blanco','weiß'],['gris','grau'],['marrón','braun'],['beige','beige'],['turquesa','türkis'],['celeste','hellblau'],['dorado','golden'],['plateado','silbern']]},
+ {id:'question-words',title:'Fragewörter',description:'11 häufige Fragen',category:'word',entries:[
+  ['qué','was'],['quién','wer'],['cuándo','wann'],['dónde','wo'],['adónde','wohin'],['de dónde','woher'],['cómo','wie'],['por qué','warum'],['cuál','welcher'],['cuánto','wie viel'],['cuántos','wie viele']]}
 ];

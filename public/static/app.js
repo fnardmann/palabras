@@ -79,7 +79,7 @@ function initWordPacks(){
   const pack=selectedWordPack;
   state.importingPack=true;$('word-pack-add').disabled=true;
   try{
-   const result=await api('/entries/pack','POST',{entries:pack.entries.map(([es,de])=>({es,de}))});
+   const result=await api('/entries/pack','POST',{entries:pack.entries.map(([es,de])=>({es,de,category:pack.category}))});
    await loadEntries();await refresh();renderWordPackPreview();
    status(`${result.added} Karten aus „${pack.title}“ hinzugefügt${result.skipped?` · ${result.skipped} bereits vorhanden`:''}.`);
   }catch(e){status(e.message,true);}finally{state.importingPack=false;renderWordPackPreview();}
