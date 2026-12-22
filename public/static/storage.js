@@ -73,6 +73,11 @@ const all=()=>tx('readonly',a=>a);
 const normalizeExistingGermanNouns=()=>tx('readwrite',(cards,store)=>{for(const card of cards){const de=capitalizeGermanNounWithArticle(card.de);if(de!==card.de)store.put({...card,de});}});
 function validate(x){if(!x||typeof x.es!=='string'||typeof x.de!=='string'||!norm(x.es)||!norm(x.de)||x.es.length>500||x.de.length>500)throw Error('Ungültige Karte: Spanisch und Deutsch erforderlich.');return {es:lowercaseSpanishWord(x.es.trim()),de:capitalizeGermanNounWithArticle(x.de.trim()),category:cardCategory(x),note:typeof x.note==='string'?x.note.slice(0,1000):'',original:typeof x.original==='string'?x.original.slice(0,500):''};}
 const duplicate=(a,b)=>norm(a.es)===norm(b.es)&&norm(a.de)===norm(b.de);
+function missingPackEntries(existing,entries){
+ const spanish=new Set(existing.map(card=>norm(card.es))),missing=[];
+ for(const entry of entries){const card=validate(entry);const key=norm(card.es);if(spanish.has(key))continue;spanish.add(key);missing.push(card);}
+ return missing;
+}
 const reviewXP=rating=>rating==='good'?10:rating==='hard'?5:rating==='again'?2:0;
 // Older backups only recorded the rating; a remembered or difficult answer counts as correct.
 function cardStats(card){
@@ -122,6 +127,11 @@ async function localApi(path,method='GET',data){
  if(path==='/entries'&&method==='GET')return (await all()).sort((a,b)=>b.created.localeCompare(a.created));
  if(path==='/stats'){const cards=await all();return {total:cards.length,game:gameStats(cards),directions:Object.fromEntries(directions.map(d=>[d,{due:cards.filter(c=>c.progress[d].due<=stamp()).length,mature:cards.filter(c=>c.progress[d].stage===6).length}]))};}
  if(path.startsWith('/due?')||path.startsWith('/practice?')){const params=new URLSearchParams(path.split('?')[1]),d=params.get('direction'),category=params.get('category')||'all';if(!directions.includes(d)||!['all','word','phrase'].includes(category))throw Error('Ungültige Lernrichtung oder Kategorie.');const cards=await all();return path.startsWith('/practice?')?practiceCards(cards,d,category):dueCards(cards,d,category);}
+ if(path==='/entries/pack'&&method==='POST'){
+  if(!Array.isArray(data?.entries)||data.entries.length>100)throw Error('Ungültiges Wortpaket.');
+  const entries=data.entries.map(entry=>validate(entry));
+  return tx('readwrite',(a,s)=>{const missing=missingPackEntries(a,entries);for(const x of missing){s.add({...x,id:crypto.randomUUID(),created:stamp(),progress:Object.fromEntries(directions.map(d=>[d,fresh()])),history:[]});}return {added:missing.length,skipped:entries.length-missing.length};});
+ }
  if(path==='/entries'&&method==='POST')return tx('readwrite',(a,s)=>{const x=validate(data);if(a.some(c=>duplicate(c,x)))throw Error('Diese Karte existiert bereits.');const id=crypto.randomUUID();s.add({...x,id,created:stamp(),progress:Object.fromEntries(directions.map(d=>[d,fresh()])),history:[]});return {id};});
  const m=path.match(/^\/entries\/([^/]+)(?:\/(check|review|practice))?$/);if(!m)throw Error('Unbekannte Aktion');
  return tx(m[2]==='check'||method==='GET'?'readonly':'readwrite',(a,s)=>{const c=a.find(x=>x.id===m[1]);if(!c)throw Error('Karte nicht gefunden.');if(method==='DELETE'){s.delete(c.id);return {deleted:true};}if(method==='PUT'){const x=validate(data);if(a.some(y=>y.id!==c.id&&duplicate(y,x)))throw Error('Diese Karte existiert bereits.');if(c.es!==x.es||c.de!==x.de)for(const d of directions)Object.assign(c.progress[d],{stage:0,due:stamp()});s.put({...c,...x});return {id:c.id};}if(method==='GET'&&!m[2])return {...c,stats:cardStats(c)};const d=data.direction;if(!directions.includes(d))throw Error('Ungültige Lernrichtung.');if(m[2]==='check'){const reference=d==='de-es'?c.es:c.de,match=compareAnswer(data.answer,reference,d);return {...match,reference,corrected:reference,note:c.note,mode:'local'};}if(m[2]==='review'||m[2]==='practice'){const p=c.progress[d],at=stamp(),r=data.rating;if(!['again','hard','good'].includes(r))throw Error('Ungültige Bewertung.');if(m[2]==='review'&&(p.reviews!==data.expected_reviews||p.due>at))throw Error('Karte wurde bereits bewertet oder ist nicht fällig.');if(m[2]==='practice'){c.history.push({direction:d,rating:r,correct:r!=='again',reviewed:at,practice:true});s.put(c);return {recorded:true};}const before=p.stage;p.stage=r==='again'?0:r==='hard'?before:Math.min(6,before+1);p.due=new Date(Date.parse(at)+(r==='again'?600000:r==='hard'?86400000:intervals[p.stage-1]*86400000)).toISOString();p.reviews++;p.lapses+=Number(r==='again');c.history.push({direction:d,rating:r,correct:r!=='again',reviewed:at,stage_before:before,stage_after:p.stage,due:p.due});s.put(c);return {stage:p.stage,due:p.due};}throw Error('Unbekannte Aktion');});
