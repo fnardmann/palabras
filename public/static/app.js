@@ -56,7 +56,36 @@ $('entry-form').onsubmit=async e=>{
  catch(err){status(err.message,true);}
  finally{state.saving=false;syncSave();}
 };
-async function loadEntries(){state.entries=await api('/entries');renderEntries();updateDuplicateWarning();}
+async function loadEntries(){state.entries=await api('/entries');renderEntries();updateDuplicateWarning();renderWordPackPreview();}
+let selectedWordPack=null;
+function renderWordPackPreview(){
+ const pack=selectedWordPack,preview=$('word-pack-preview');preview.hidden=!pack;
+ for(const button of $('word-pack-list').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.pack===pack?.id));
+ if(!pack)return;
+ const existing=new Set(state.entries.map(card=>norm(card.es)));
+ const missing=pack.entries.filter(([es])=>!existing.has(norm(es)));
+ $('word-pack-name').textContent=pack.title;
+ $('word-pack-count').textContent=`${missing.length} neue Karten · ${pack.entries.length-missing.length} bereits vorhanden (werden übersprungen)`;
+ $('word-pack-add').disabled=!missing.length;
+ $('word-pack-add').textContent=missing.length?`${missing.length} Karten hinzufügen`:'Alle Karten bereits vorhanden';
+ const list=$('word-pack-entries');list.replaceChildren();
+ for(const [es,de] of pack.entries){const item=node('li',`${de} → ${es}`);if(existing.has(norm(es)))item.className='word-pack-existing';list.append(item);}
+}
+function initWordPacks(){
+ const list=$('word-pack-list');
+ for(const pack of WORD_PACKS){const button=node('button','','word-pack-option');button.type='button';button.dataset.pack=pack.id;button.setAttribute('aria-pressed','false');button.append(node('strong',pack.title),node('small',`${pack.description} · ${pack.entries.length} Karten`));button.onclick=async()=>{selectedWordPack=pack;status();try{await loadEntries();renderWordPackPreview();}catch(e){status(e.message,true);}};list.append(button);}
+ $('word-pack-add').onclick=async()=>{
+  if(!selectedWordPack||state.importingPack)return;
+  const pack=selectedWordPack;
+  state.importingPack=true;$('word-pack-add').disabled=true;
+  try{
+   const result=await api('/entries/pack','POST',{entries:pack.entries.map(([es,de])=>({es,de}))});
+   await loadEntries();await refresh();renderWordPackPreview();
+   status(`${result.added} Karten aus „${pack.title}“ hinzugefügt${result.skipped?` · ${result.skipped} bereits vorhanden`:''}.`);
+  }catch(e){status(e.message,true);}finally{state.importingPack=false;renderWordPackPreview();}
+ };
+}
+initWordPacks();
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}
 function action(label,fn,title){const b=node('button',label,'quiet');b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;return b;}
 function libraryPhase(item,direction){return item.progress?.[direction]?.stage??0;}
