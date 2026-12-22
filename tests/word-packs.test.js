@@ -8,10 +8,10 @@ const context=vm.createContext({indexedDB:{open:()=>({})}});
 for(const name of ['storage.js','word-packs.js'])vm.runInContext(fs.readFileSync(require.resolve('../public/static/'+name),'utf8'),context);
 const evaluate=expression=>JSON.parse(vm.runInContext(`JSON.stringify(${expression})`,context));
 
-test('starter packs contain numbers, weekdays, months, 17 colors and 11 question words',()=>{
+test('starter packs include 24 body parts as words alongside the existing packs',()=>{
  const packs=evaluate('WORD_PACKS');
- assert.deepEqual(packs.map(p=>p.entries.length),[11,7,12,17,11]);
- assert.equal(new Set(packs.flatMap(p=>p.entries.map(([es])=>es))).size,58);
+ assert.deepEqual(packs.map(p=>p.entries.length),[11,7,12,17,11,24]);
+ assert.equal(new Set(packs.flatMap(p=>p.entries.map(([es])=>es))).size,82);
  for(const pack of packs)for(const [es,de] of pack.entries){
   assert.ok(es&&de);
   assert.equal(evaluate(`cardCategory(validate(${JSON.stringify({es,de,category:pack.category})}))`),'word');
