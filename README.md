@@ -24,15 +24,16 @@ Hier findest du deine Karten, suchst nach Begriffen und filterst nach Kategorie,
 
 ## Was die App kann
 
-- **Eigene Karten:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; die Kategorie wird automatisch aus dem spanischen Text erkannt.
+- **Eigene Karten und Wortpakete:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; die Kategorie wird automatisch aus dem spanischen Text erkannt. In der Sammlung kannst du Pakete für Zahlen 0–10, Wochentage, Monate, Farben, Fragewörter und Körperteile vor dem Hinzufügen ansehen.
 - **Übersetzen:** Spanisch ↔ Deutsch beim Anlegen über DeepL, falls die API eingerichtet ist. Vorschläge bleiben editierbar; die Übersetzung lässt sich abschalten.
 - **Sprechen und hören:** Browser-Spracherkennung mit Live-Transkript und auswählbaren Alternativen; optionales Vorlesen. Du kannst jederzeit tippen. Die Erkennung hängt von Browser und Netzwerk ab und bewertet keine Aussprache.
-- **Wiederholen:** sechs Phasen mit Intervallen von 1, 3, 7, 14, 30 und 90 Tagen. Fällige Karten werden für die Runde gemischt. Tagesziel, XP und Serie machen den Fortschritt sichtbar.
+- **Wiederholen:** sechs Phasen mit Intervallen von 1, 3, 7, 14, 30 und 90 Tagen. Fällige Karten werden für die Runde gemischt. Hinweise decken schrittweise Buchstaben oder Silben auf. Tagesziel, XP und Serie machen den Fortschritt sichtbar.
+- **Lernstatistik:** Die Sammlung zeigt Karten je Phase und richtige sowie falsche Wiederholungen der letzten 14 Tage. Einzelne Karten zeigen ihren Bewertungsverlauf. Freies Üben zählt dabei nicht mit.
 - **Eigene Daten mitnehmen:** JSON-Backup für Karten und Lernstand, CSV für Karten. Der Import überspringt Dubletten.
 
 ## In einer Minute starten
 
-1. [Palabras öffnen](https://palabras-iota.vercel.app/) und unter **Hinzufügen** ein spanisches Wort oder eine Phrase eingeben.
+1. [Palabras öffnen](https://palabras-iota.vercel.app/) und unter **Hinzufügen** ein Wort oder eine Phrase eingeben oder in **Sammlung → Wortbibliothek** ein Paket auswählen.
 2. Die deutsche Übersetzung prüfen oder selbst eintragen und die Karte speichern.
 3. Unter **Lernen** Richtung und Kartentyp auswählen und **Abfrage starten** drücken.
 4. Unter **Sammlung** gelegentlich ein **JSON-Backup** herunterladen.
