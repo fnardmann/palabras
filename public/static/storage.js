@@ -66,6 +66,22 @@ function practiceCards(cards,d,category='all',random=Math.random){
  return shuffleCards(cards.filter(c=>category==='all'||cardCategory(c)===category),random)
  .map(c=>({id:c.id,question:d==='de-es'?c.de:c.es,reference:d==='de-es'?c.es:c.de,category:cardCategory(c),stage:c.progress[d].stage,reviews:c.progress[d].reviews}));
 }
+// Recent mistakes matter more than lifetime mistakes; three unaided successes clear the flag.
+function problemCards(cards,d,category='all'){
+ return cards.filter(c=>category==='all'||cardCategory(c)===category).flatMap(c=>{
+  const recent=(Array.isArray(c.history)?c.history:[]).filter(r=>r&&r.direction===d&&['good','hard','again'].includes(r.rating)).slice(-5);
+  const correct=recent.map(r=>typeof r.correct==='boolean'?r.correct:r.rating!=='again');
+  const wrong=correct.filter(value=>!value).length;
+  if(wrong<2||correct.slice(-3).every(Boolean))return [];
+  return [{id:c.id,question:d==='de-es'?c.de:c.es,reference:d==='de-es'?c.es:c.de,category:cardCategory(c),stage:c.progress[d].stage,reviews:c.progress[d].reviews,wrong,attempts:correct.length}];
+ }).sort((a,b)=>b.wrong/b.attempts-a.wrong/a.attempts||b.wrong-a.wrong);
+}
+// Repeat a difficult card after up to three other cards, at most three attempts per session.
+function repeatProblemCard(queue,index,rating){
+ const item=queue[index];
+ if(!item||rating==='good'||queue.slice(0,index+1).filter(c=>c.id===item.id).length>=3)return;
+ queue.splice(Math.min(index+4,queue.length),0,item);
+}
 const fresh=()=>({stage:0,due:stamp(),reviews:0,lapses:0});
 const database=new Promise((resolve,reject)=>{const r=indexedDB.open('palabras',1);r.onupgradeneeded=()=>r.result.createObjectStore('cards',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
 async function tx(mode,fn){const db=await database;return new Promise((resolve,reject)=>{const t=db.transaction('cards',mode),s=t.objectStore('cards');let result, failure; t.oncomplete=()=>resolve(result);t.onabort=()=>reject(failure||t.error||Error('Speichern fehlgeschlagen'));t.onerror=()=>{};const r=s.getAll();r.onsuccess=()=>{try{result=fn(r.result,s);}catch(e){failure=e;t.abort();}};});}
@@ -126,7 +142,7 @@ async function localApi(path,method='GET',data){
  if(path==='/config')return {ai:false,intervals};
  if(path==='/entries'&&method==='GET')return (await all()).sort((a,b)=>b.created.localeCompare(a.created));
  if(path==='/stats'){const cards=await all();return {total:cards.length,game:gameStats(cards),directions:Object.fromEntries(directions.map(d=>[d,{due:cards.filter(c=>c.progress[d].due<=stamp()).length,mature:cards.filter(c=>c.progress[d].stage===6).length}]))};}
- if(path.startsWith('/due?')||path.startsWith('/practice?')){const params=new URLSearchParams(path.split('?')[1]),d=params.get('direction'),category=params.get('category')||'all';if(!directions.includes(d)||!['all','word','phrase'].includes(category))throw Error('Ungültige Lernrichtung oder Kategorie.');const cards=await all();return path.startsWith('/practice?')?practiceCards(cards,d,category):dueCards(cards,d,category);}
+ if(path.startsWith('/due?')||path.startsWith('/practice?')||path.startsWith('/problems?')){const params=new URLSearchParams(path.split('?')[1]),d=params.get('direction'),category=params.get('category')||'all';if(!directions.includes(d)||!['all','word','phrase'].includes(category))throw Error('Ungültige Lernrichtung oder Kategorie.');const cards=await all();return path.startsWith('/problems?')?problemCards(cards,d,category):path.startsWith('/practice?')?practiceCards(cards,d,category):dueCards(cards,d,category);}
  if(path==='/entries/pack'&&method==='POST'){
   if(!Array.isArray(data?.entries)||data.entries.length>100)throw Error('Ungültiges Wortpaket.');
   const entries=data.entries.map(entry=>validate(entry));

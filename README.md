@@ -1,5 +1,7 @@
 # Palabras
 
+Aktuelle Version: **v0.11.0**
+
 **Spanisch lernen mit eigenen Wörtern und Phrasen.** Palabras ist eine kleine Karteikarten-App für Deutsch ↔ Spanisch: Karten anlegen, per Sprache oder Tastatur beantworten und in sechs Lernphasen wiederholen.
 
 [App öffnen](https://palabras-iota.vercel.app/)
@@ -12,7 +14,7 @@ Deutsch → Spanisch ist die voreingestellte Lernrichtung. Antworten lassen sich
 
 ![Karteikarte mit der Frage „der Berg“ und Eingabe für die spanische Antwort](docs/screenshots/lernen.jpg)
 
-Vor einer Runde wählst du Lernrichtung, Wörter und/oder Phrasen sowie Mikrofon und Vorlesen. Mit **Frei üben** kannst du auch dann weiterlernen, wenn heute keine Karte fällig ist. Diese Übung verändert weder Lernphasen noch Tagesziel oder XP.
+Vor einer Runde wählst du Lernrichtung, Wörter und/oder Phrasen sowie Mikrofon und Vorlesen. Mit **Frei üben** kannst du auch dann weiterlernen, wenn heute keine Karte fällig ist. Diese Übung verändert weder Lernphasen noch Tagesziel oder XP. Unter **Problemvokabeln** kannst du gezielt schwierige Karten trainieren.
 
 ![Lernansicht mit Sprachrichtung, Auswahl für Wörter und Phrasen und freiem Üben](docs/screenshots/lerneinstellungen.jpg)
 
@@ -28,7 +30,8 @@ Hier findest du deine Karten, suchst nach Begriffen und filterst nach Kategorie,
 - **Übersetzen:** Spanisch ↔ Deutsch beim Anlegen über DeepL, falls die API eingerichtet ist. Vorschläge bleiben editierbar; die Übersetzung lässt sich abschalten.
 - **Sprechen und hören:** Browser-Spracherkennung mit Live-Transkript und auswählbaren Alternativen; optionales Vorlesen. Du kannst jederzeit tippen. Die Erkennung hängt von Browser und Netzwerk ab und bewertet keine Aussprache.
 - **Wiederholen:** sechs Phasen mit Intervallen von 1, 3, 7, 14, 30 und 90 Tagen. Fällige Karten werden für die Runde gemischt. Hinweise decken schrittweise Buchstaben oder Silben auf. Tagesziel, XP und Serie machen den Fortschritt sichtbar.
-- **Lernstatistik:** Die Sammlung zeigt Karten je Phase und richtige sowie falsche Wiederholungen der letzten 14 Tage. Einzelne Karten zeigen ihren Bewertungsverlauf. Freies Üben zählt dabei nicht mit.
+- **Intensivtraining:** Problemvokabeln werden anhand der letzten fünf bewerteten Antworten je Lernrichtung erkannt (mindestens zwei Fehler; drei richtige Antworten in Folge entfernen die Markierung). Die Auswahl berücksichtigt Wörter/Phrasen und zeigt die Fehlerquote. Falsche oder mit Hinweis gelöste Karten kommen nach bis zu drei anderen Karten erneut vor, maximal drei Versuche je Karte und Runde. Ergebnisse fließen in die Kartenhistorie ein, nicht in Lernphasen, XP oder Tagesziel.
+- **Lernstatistik:** Die Sammlung zeigt Karten je Phase und richtige sowie falsche Wiederholungen der letzten 14 Tage. Einzelne Karten zeigen ihren Bewertungsverlauf einschließlich freiem Üben und Intensivtraining. Der Tagesverlauf berücksichtigt nur reguläre Wiederholungen.
 - **Eigene Daten mitnehmen:** JSON-Backup für Karten und Lernstand, CSV für Karten. Der Import überspringt Dubletten.
 
 ## In einer Minute starten

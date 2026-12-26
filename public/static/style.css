@@ -381,3 +381,18 @@ body.studying main{max-width:580px;padding-inline:16px}
 .word-pack-preview{margin-top:14px;padding-top:13px;border-top:1px solid #d6e4d7}
 .word-pack-preview ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:5px 14px;max-height:230px;overflow:auto;margin:8px 0;padding-left:22px;font-size:13px}
 .word-pack-existing{color:#7d8b7f;text-decoration:line-through}
+
+/* Targeted practice, visually distinct from scheduled reviews. */
+.problem-panel{margin-top:20px;padding:15px;border:1px solid #e8cdb5;border-radius:16px;background:#fff8ef;color:var(--ink)}
+.problem-panel h3{margin:0;font-size:17px}
+.problem-count{min-width:32px;text-align:center;padding:3px 9px;border-radius:99px;background:#f5e1cc;color:#86441b;font-weight:750;font-size:14px}
+.problem-panel p{margin:8px 0 12px}
+.problem-panel details{margin-bottom:12px}
+.problem-panel summary{cursor:pointer;font-size:13px;font-weight:650;color:#86441b;min-height:32px}
+.problem-panel ul{list-style:none;padding:0;margin:0}
+.problem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #ead8c7}
+.problem-words{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column}
+.problem-words small{letter-spacing:0;font-weight:500;font-size:12px}
+.problem-errors{font-size:12px;color:#86441b;white-space:nowrap;font-weight:700}
+#problem-start{color:#86441b;border-color:#deb994;background:#fff;min-height:44px;margin:0;width:100%}
+.problem-panel>small{display:block;letter-spacing:0;line-height:1.4;margin-top:8px}
