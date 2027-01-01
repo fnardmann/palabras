@@ -1,6 +1,6 @@
 # Palabras
 
-Aktuelle Version: **v0.11.1**
+Aktuelle Version: **v0.12.0**
 
 **Spanisch lernen mit eigenen Wörtern und Phrasen.** Palabras ist eine kleine Karteikarten-App für Deutsch ↔ Spanisch: Karten anlegen, per Sprache oder Tastatur beantworten und in sechs Lernphasen wiederholen.
 
@@ -26,7 +26,7 @@ Hier findest du deine Karten, suchst nach Begriffen und filterst nach Kategorie,
 
 ## Was die App kann
 
-- **Eigene Karten und Wortpakete:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; die Kategorie wird automatisch aus dem spanischen Text erkannt. In der Sammlung kannst du Pakete für Zahlen 0–10, Wochentage, Monate, Farben, Fragewörter und Körperteile vor dem Hinzufügen ansehen.
+- **Eigene Karten und Wortpakete:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; die Kategorie wird automatisch aus dem spanischen Text erkannt. In der Sammlung kannst du Pakete für Zahlen 0–10, Wochentage, Monate, Farben, Fragewörter, Körperteile und 24 Alltagsphrasen vor dem Hinzufügen ansehen.
 - **Übersetzen:** Spanisch ↔ Deutsch beim Anlegen über DeepL, falls die API eingerichtet ist. Vorschläge bleiben editierbar; die Übersetzung lässt sich abschalten.
 - **Sprechen und hören:** Browser-Spracherkennung mit Live-Transkript und auswählbaren Alternativen; optionales Vorlesen. Du kannst jederzeit tippen. Die Erkennung hängt von Browser und Netzwerk ab und bewertet keine Aussprache.
 - **Wiederholen:** sechs Phasen mit Intervallen von 1, 3, 7, 14, 30 und 90 Tagen. Fällige Karten werden für die Runde gemischt. Hinweise decken schrittweise Buchstaben oder Silben auf. Tagesziel, XP und Serie machen den Fortschritt sichtbar.
