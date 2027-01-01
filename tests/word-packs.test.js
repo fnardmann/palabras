@@ -38,3 +38,39 @@ test('everyday phrases import as phrases and skip duplicates without overwriting
  assert.ok(!missing.some(card=>card.es==='¿Qué tal?'));
  assert.ok(missing.some(card=>card.es==='¿Puedes hablar más despacio?'&&card.de==='Kannst du langsamer sprechen?'));
 });
+
+test('random pack selection is uniform over only missing cards, and all mode stays unchanged',()=>{
+ const existing=[{es:'CERO',de:'Schon vorhanden'}];
+ const entries=[{es:'cero',de:'null'},{es:'uno',de:'eins'},{es:'dos',de:'zwei'},{es:'UNO',de:'eins'}];
+ const args=`${JSON.stringify(existing)},${JSON.stringify(entries)}`;
+ assert.deepEqual(evaluate(`selectPackEntries(${args},true,()=>0).selected.map(c=>c.es)`),['uno']);
+ assert.deepEqual(evaluate(`selectPackEntries(${args},true,()=>0.999999).selected.map(c=>c.es)`),['dos']);
+ assert.deepEqual(evaluate(`selectPackEntries(${args},false).selected.map(c=>c.es)`),['uno','dos']);
+ assert.equal(evaluate(`selectPackEntries(${args},true,()=>0).skipped`),2);
+ assert.deepEqual(evaluate("selectPackEntries([{es:'uno'}],[{es:'uno',de:'eins'}],true).selected"),[]);
+});
+
+test('each random click adds at most one new card and full packs never overwrite existing progress',async()=>{
+ const existing={es:'¿QUÉ TAL?',de:'Mein eigener Text',id:'existing',progress:{'de-es':{stage:4}},history:[{rating:'good'}]};
+ const records=[existing];
+ context.testRecords=records;
+ let nextId=0;
+ context.crypto={randomUUID:()=>String(++nextId)};
+ vm.runInContext("tx=async (mode,fn)=>fn(testRecords,{add:card=>testRecords.push(card)})",context);
+ const entries=[{es:'¿Qué tal?',de:"Wie geht's?",category:'phrase'},{es:'No lo sé.',de:'Ich weiß es nicht.',category:'phrase'},{es:'No pasa nada.',de:'Macht nichts.',category:'phrase'}];
+ const request=()=>vm.runInContext(`localApi('/entries/pack','POST',{entries:${JSON.stringify(entries)},random:true})`,context);
+ const first=await request();
+ assert.equal(first.added,1);
+ assert.equal(records.length,2);
+ assert.equal(records[1].category,'phrase');
+ assert.equal(records[1].progress['de-es'].stage,0);
+ const second=await request();
+ assert.equal(second.added,1);
+ assert.notEqual(first.selected.es,second.selected.es);
+ assert.equal(records.length,3);
+ const final=await request();
+ assert.equal(final.added,0);
+ assert.equal(final.selected,null);
+ assert.equal(records.length,3);
+ assert.deepEqual(records[0],existing);
+});

@@ -1,6 +1,6 @@
 # Palabras
 
-Aktuelle Version: **v0.13.0**
+Aktuelle Version: **v0.14.0**
 
 **Spanisch lernen mit eigenen Wörtern und Phrasen.** Palabras ist eine kleine Karteikarten-App für Deutsch ↔ Spanisch: Karten anlegen, per Sprache oder Tastatur beantworten und in sechs Lernphasen wiederholen.
 
@@ -26,7 +26,7 @@ Hier findest du deine Karten, suchst nach Begriffen und filterst nach Kategorie,
 
 ## Was die App kann
 
-- **Eigene Karten und Wortpakete:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; die Kategorie wird automatisch aus dem spanischen Text erkannt. In der Sammlung kannst du Pakete für Zahlen 0–10, Wochentage, Monate, Farben, Fragewörter, Körperteile und 24 Alltagsphrasen vor dem Hinzufügen ansehen.
+- **Eigene Karten und Wortpakete:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; die Kategorie wird automatisch aus dem spanischen Text erkannt. In der Sammlung kannst du Pakete für Zahlen 0–10, Wochentage, Monate, Farben, Fragewörter, Körperteile und 24 Alltagsphrasen vor dem Hinzufügen ansehen. Du kannst alle noch fehlenden Karten oder jeweils eine zufällig ausgewählte, noch nicht vorhandene Karte hinzufügen.
 - **Übersetzen:** Spanisch ↔ Deutsch beim Anlegen über DeepL, falls die API eingerichtet ist. Vorschläge bleiben editierbar; die Übersetzung lässt sich abschalten.
 - **Sprechen und hören:** Browser-Spracherkennung mit Live-Transkript und auswählbaren Alternativen; optionales Vorlesen. Du kannst jederzeit tippen. Die Erkennung hängt von Browser und Netzwerk ab und bewertet keine Aussprache.
 - **Kontext automatisch:** Häufige mehrdeutige Wörter erhalten beim Öffnen der App oder beim Speichern neuer Karten kurze deutsche Bedeutungshinweise aus einer lokalen, gepflegten Regelsammlung. Sie erscheinen in Deutsch → Spanisch direkt unter dem Wort, ohne die Antwort vorwegzunehmen. Nicht abgedeckte Überschneidungen werden in der Sammlung markiert. Du kannst einen Kontext bearbeiten oder die Automatik für die einzelne Karte ausschalten. Der Lernfortschritt und vorhandene Notizen bleiben erhalten. Es fallen keine zusätzlichen API-Kosten an.

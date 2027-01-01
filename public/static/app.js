@@ -74,24 +74,28 @@ function renderWordPackPreview(){
  const missing=pack.entries.filter(([es])=>!existing.has(norm(es)));
  $('word-pack-name').textContent=pack.title;
  $('word-pack-count').textContent=`${missing.length} neue Karten · ${pack.entries.length-missing.length} bereits vorhanden (werden übersprungen)`;
- $('word-pack-add').disabled=!missing.length;
- $('word-pack-add').textContent=missing.length?`${missing.length} Karten hinzufügen`:'Alle Karten bereits vorhanden';
+ $('word-pack-add').disabled=!missing.length||!!state.importingPack;
+ $('word-pack-random').disabled=!missing.length||!!state.importingPack;
+ $('word-pack-add').textContent=missing.length?`Alle ${missing.length} hinzufügen`:'Alle vorhanden';
  const list=$('word-pack-entries');list.replaceChildren();
  for(const [es,de] of pack.entries){const item=node('li',`${de} → ${es}`);if(existing.has(norm(es)))item.className='word-pack-existing';list.append(item);}
 }
 function initWordPacks(){
  const list=$('word-pack-list');
- for(const pack of WORD_PACKS){const button=node('button','','word-pack-option');button.type='button';button.dataset.pack=pack.id;button.setAttribute('aria-pressed','false');button.append(node('strong',pack.title),node('small',`${pack.description} · ${pack.entries.length} Karten`));button.onclick=async()=>{selectedWordPack=pack;status();try{await loadEntries();renderWordPackPreview();}catch(e){status(e.message,true);}};list.append(button);}
- $('word-pack-add').onclick=async()=>{
+ for(const pack of WORD_PACKS){const button=node('button','','word-pack-option');button.type='button';button.dataset.pack=pack.id;button.setAttribute('aria-pressed','false');button.append(node('strong',pack.title),node('small',`${pack.description} · ${pack.entries.length} Karten`));button.onclick=async()=>{selectedWordPack=pack;$('word-pack-result').textContent='';status();try{await loadEntries();renderWordPackPreview();}catch(e){status(e.message,true);}};list.append(button);}
+ async function addFromPack(random=false){
   if(!selectedWordPack||state.importingPack)return;
   const pack=selectedWordPack;
-  state.importingPack=true;$('word-pack-add').disabled=true;
+  state.importingPack=true;$('word-pack-add').disabled=true;$('word-pack-random').disabled=true;$('word-pack-result').textContent='';
   try{
-   const result=await api('/entries/pack','POST',{entries:pack.entries.map(([es,de])=>({es,de,category:pack.category}))});
-   await loadEntries();await refresh();renderWordPackPreview();
-   status(`${result.added} Karten aus „${pack.title}“ hinzugefügt${result.skipped?` · ${result.skipped} bereits vorhanden`:''}.`);
-  }catch(e){status(e.message,true);}finally{state.importingPack=false;renderWordPackPreview();}
- };
+   const result=await api('/entries/pack','POST',{entries:pack.entries.map(([es,de])=>({es,de,category:pack.category})),random});
+   await loadEntries();await refresh();
+   const message=random?(result.selected?`Hinzugefügt: ${result.selected.de} → ${result.selected.es}`:'Alle Karten bereits vorhanden.'):`${result.added} Karten hinzugefügt${result.skipped?` · ${result.skipped} bereits vorhanden`:''}.`;
+   if(selectedWordPack===pack)$('word-pack-result').textContent=message;
+  }catch(e){status(e.message,true);if(selectedWordPack===pack)$('word-pack-result').textContent=e.message;}finally{state.importingPack=false;renderWordPackPreview();}
+ }
+ $('word-pack-add').onclick=()=>addFromPack(false);
+ $('word-pack-random').onclick=()=>addFromPack(true);
 }
 initWordPacks();
 function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;}

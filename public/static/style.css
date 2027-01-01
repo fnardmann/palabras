@@ -404,3 +404,10 @@ body.studying main{max-width:580px;padding-inline:16px}
 .entry-context,.entry-context-open{font-size:12px;line-height:1.4;margin:5px 0 0;color:#426a55;overflow-wrap:anywhere}
 .entry-context-open{color:#94611f}
 #note-details #context{min-height:44px}
+
+.word-pack-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.word-pack-actions button{min-width:0;min-height:44px;margin:0;padding:9px 10px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.25;font-size:13px;text-align:center}
+.word-pack-actions button svg{flex-shrink:0}
+#word-pack-random:not(:disabled){color:#17634d;border-color:#a9cbb6;background:#edf5ee}
+#word-pack-result{font-size:13px;overflow-wrap:anywhere;color:#245a40;margin:8px 0 0}
+#word-pack-result:empty{display:none}

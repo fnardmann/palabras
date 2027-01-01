@@ -230,6 +230,11 @@ function missingPackEntries(existing,entries){
  for(const entry of entries){const card=validate(entry);const key=norm(card.es);if(spanish.has(key))continue;spanish.add(key);missing.push(card);}
  return missing;
 }
+// Random selection happens within the same transaction that checks for duplicates.
+function selectPackEntries(existing,entries,randomOne=false,random=Math.random){
+ const missing=missingPackEntries(existing,entries);
+ return {selected:randomOne&&missing.length?[missing[Math.floor(random()*missing.length)]]:missing,skipped:entries.length-missing.length};
+}
 const reviewXP=rating=>rating==='good'?10:rating==='hard'?5:rating==='again'?2:0;
 // Older backups only recorded the rating; a remembered or difficult answer counts as correct.
 function cardStats(card){
@@ -280,9 +285,9 @@ async function localApi(path,method='GET',data){
  if(path==='/stats'){const cards=await all();return {total:cards.length,game:gameStats(cards),directions:Object.fromEntries(directions.map(d=>[d,{due:cards.filter(c=>c.progress[d].due<=stamp()).length,mature:cards.filter(c=>c.progress[d].stage===6).length}]))};}
  if(path.startsWith('/due?')||path.startsWith('/practice?')||path.startsWith('/problems?')){const params=new URLSearchParams(path.split('?')[1]),d=params.get('direction'),category=params.get('category')||'all';if(!directions.includes(d)||!['all','word','phrase'].includes(category))throw Error('Ungültige Lernrichtung oder Kategorie.');const cards=await allWithContexts();return path.startsWith('/problems?')?problemCards(cards,d,category):path.startsWith('/practice?')?practiceCards(cards,d,category):dueCards(cards,d,category);}
  if(path==='/entries/pack'&&method==='POST'){
-  if(!Array.isArray(data?.entries)||data.entries.length>100)throw Error('Ungültiges Wortpaket.');
+  if(!Array.isArray(data?.entries)||data.entries.length>100||(data.random!==undefined&&typeof data.random!=='boolean'))throw Error('Ungültiges Wortpaket.');
   const entries=data.entries.map(entry=>validate(entry));
-  return tx('readwrite',(a,s)=>{const missing=missingPackEntries(a,entries);for(const x of missing){s.add({...x,id:crypto.randomUUID(),created:stamp(),progress:Object.fromEntries(directions.map(d=>[d,fresh()])),history:[]});}return {added:missing.length,skipped:entries.length-missing.length};});
+  return tx('readwrite',(a,s)=>{const {selected,skipped}=selectPackEntries(a,entries,data.random===true);for(const x of selected){s.add({...x,id:crypto.randomUUID(),created:stamp(),progress:Object.fromEntries(directions.map(d=>[d,fresh()])),history:[]});}return {added:selected.length,skipped,...(data.random===true?{selected:selected[0]?{es:selected[0].es,de:selected[0].de}:null}:{})};});
  }
  if(path==='/entries'&&method==='POST')return tx('readwrite',(a,s)=>{const x=validate(data);if(a.some(c=>duplicate(c,x)))throw Error('Diese Karte existiert bereits.');const id=crypto.randomUUID();s.add({...x,id,created:stamp(),progress:Object.fromEntries(directions.map(d=>[d,fresh()])),history:[]});return {id};});
  const m=path.match(/^\/entries\/([^/]+)(?:\/(check|review|practice))?$/);if(!m)throw Error('Unbekannte Aktion');
