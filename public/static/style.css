@@ -411,3 +411,10 @@ body.studying main{max-width:580px;padding-inline:16px}
 #word-pack-random:not(:disabled){color:#17634d;border-color:#a9cbb6;background:#edf5ee}
 #word-pack-result{font-size:13px;overflow-wrap:anywhere;color:#245a40;margin:8px 0 0}
 #word-pack-result:empty{display:none}
+
+/* An answer found using a hint is neither an unaided success nor a wrong answer. */
+.flashcard #feedback.assisted{background:linear-gradient(155deg,#fff1bf,#fffaf0)}
+.flashcard #feedback #verdict.assisted{color:#80570e}
+.flashcard #feedback.assisted h3{color:#694a12}
+body.reviewed .flashcard-stack:has(#feedback.assisted) .flashcard{border-color:#e6c46c}
+body.reviewed:has(#feedback.assisted) .studybar #continue-study.retry{background:#f4d36e;color:#543a06;border-color:#d6ad46;border-bottom-color:#b78a29}
