@@ -1,6 +1,6 @@
 # Palabras
 
-Aktuelle Version: **v0.11.0**
+Aktuelle Version: **v0.11.1**
 
 **Spanisch lernen mit eigenen Wörtern und Phrasen.** Palabras ist eine kleine Karteikarten-App für Deutsch ↔ Spanisch: Karten anlegen, per Sprache oder Tastatur beantworten und in sechs Lernphasen wiederholen.
 
@@ -10,7 +10,7 @@ Aktuelle Version: **v0.11.0**
 
 ### Lernen
 
-Deutsch → Spanisch ist die voreingestellte Lernrichtung. Antworten lassen sich diktieren oder eintippen; die Karte kann auch umgedreht werden.
+Deutsch → Spanisch ist die voreingestellte Lernrichtung. Antworten lassen sich diktieren oder eintippen; die Karte kann auch umgedreht werden. Die aktuelle Lernphase steht oben rechts auf der Karte.
 
 ![Karteikarte mit der Frage „der Berg“ und Eingabe für die spanische Antwort](docs/screenshots/lernen.jpg)
 
