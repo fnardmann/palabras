@@ -1,6 +1,6 @@
 # Palabras
 
-Aktuelle Version: **v0.12.0**
+Aktuelle Version: **v0.13.0**
 
 **Spanisch lernen mit eigenen Wörtern und Phrasen.** Palabras ist eine kleine Karteikarten-App für Deutsch ↔ Spanisch: Karten anlegen, per Sprache oder Tastatur beantworten und in sechs Lernphasen wiederholen.
 
@@ -29,6 +29,7 @@ Hier findest du deine Karten, suchst nach Begriffen und filterst nach Kategorie,
 - **Eigene Karten und Wortpakete:** einzelne Wörter, Artikel mit Wort und ganze Phrasen; die Kategorie wird automatisch aus dem spanischen Text erkannt. In der Sammlung kannst du Pakete für Zahlen 0–10, Wochentage, Monate, Farben, Fragewörter, Körperteile und 24 Alltagsphrasen vor dem Hinzufügen ansehen.
 - **Übersetzen:** Spanisch ↔ Deutsch beim Anlegen über DeepL, falls die API eingerichtet ist. Vorschläge bleiben editierbar; die Übersetzung lässt sich abschalten.
 - **Sprechen und hören:** Browser-Spracherkennung mit Live-Transkript und auswählbaren Alternativen; optionales Vorlesen. Du kannst jederzeit tippen. Die Erkennung hängt von Browser und Netzwerk ab und bewertet keine Aussprache.
+- **Kontext automatisch:** Häufige mehrdeutige Wörter erhalten beim Öffnen der App oder beim Speichern neuer Karten kurze deutsche Bedeutungshinweise aus einer lokalen, gepflegten Regelsammlung. Sie erscheinen in Deutsch → Spanisch direkt unter dem Wort, ohne die Antwort vorwegzunehmen. Nicht abgedeckte Überschneidungen werden in der Sammlung markiert. Du kannst einen Kontext bearbeiten oder die Automatik für die einzelne Karte ausschalten. Der Lernfortschritt und vorhandene Notizen bleiben erhalten. Es fallen keine zusätzlichen API-Kosten an.
 - **Wiederholen:** sechs Phasen mit Intervallen von 1, 3, 7, 14, 30 und 90 Tagen. Fällige Karten werden für die Runde gemischt. Hinweise decken schrittweise Buchstaben oder Silben auf. Tagesziel, XP und Serie machen den Fortschritt sichtbar.
 - **Intensivtraining:** Problemvokabeln werden anhand der letzten fünf bewerteten Antworten je Lernrichtung erkannt (mindestens zwei Fehler; drei richtige Antworten in Folge entfernen die Markierung). Die Auswahl berücksichtigt Wörter/Phrasen und zeigt die Fehlerquote. Falsche oder mit Hinweis gelöste Karten kommen nach bis zu drei anderen Karten erneut vor, maximal drei Versuche je Karte und Runde. Ergebnisse fließen in die Kartenhistorie ein, nicht in Lernphasen, XP oder Tagesziel.
 - **Lernstatistik:** Die Sammlung zeigt Karten je Phase und richtige sowie falsche Wiederholungen der letzten 14 Tage. Einzelne Karten zeigen ihren Bewertungsverlauf einschließlich freiem Üben und Intensivtraining. Der Tagesverlauf berücksichtigt nur reguläre Wiederholungen.
@@ -57,7 +58,7 @@ Für Übersetzung lokal `vercel dev` verwenden und `DEEPL_API_KEY` als lokale Um
 
 ## Datenformat und Grenzen
 
-JSON enthält Karten, Fortschritt je Lernrichtung und Bewertungsverlauf. Der Import unterstützt auch ältere Backups (v0.1 und v0.2). CSV verwendet UTF-8 und die Kopfzeile `spanisch,deutsch,notiz`; optional folgt `kategorie` mit `word` oder `phrase`. CSV enthält **keinen Lernfortschritt**. Für eine vollständige Wiederherstellung ein JSON-Backup in einen leeren Browser importieren.
+JSON enthält Karten, Fortschritt je Lernrichtung und Bewertungsverlauf. Der Import unterstützt auch ältere Backups (v0.1 und v0.2). CSV verwendet UTF-8 und die Kopfzeile `spanisch,deutsch,notiz`; optional folgen `kategorie` mit `word` oder `phrase` sowie `kontext` und `kontextmodus` (`auto` oder `manual`). CSV enthält **keinen Lernfortschritt**. Für eine vollständige Wiederherstellung ein JSON-Backup in einen leeren Browser importieren.
 
 Die DeepL-Funktion nutzt ausschließlich den Free-Endpunkt und begrenzt Eingaben auf 500 UTF-8-Bytes. Das instanzlokale Limit von 30 Anfragen pro Minute und IP ist kein umfassender Missbrauchsschutz. Alternative Übersetzungsvorschläge können zusätzliche DeepL-Anfragen und damit mehr Zeichenkontingent verbrauchen.
 

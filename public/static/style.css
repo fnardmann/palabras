@@ -396,3 +396,11 @@ body.studying main{max-width:580px;padding-inline:16px}
 .problem-errors{font-size:12px;color:#86441b;white-space:nowrap;font-weight:700}
 #problem-start{color:#86441b;border-color:#deb994;background:#fff;min-height:44px;margin:0;width:100%}
 .problem-panel>small{display:block;letter-spacing:0;line-height:1.4;margin-top:8px}
+
+/* Context is intentionally visible even in the compact mobile learning layout. */
+#card-context:not([hidden]),#review-context:not([hidden]){display:block;color:#426a55;font-size:clamp(12px,3.2vw,14px);line-height:1.35;max-width:100%;margin:0;overflow-wrap:anywhere}
+#card-context:not([hidden]){font-style:italic;font-weight:550}
+#review-context:not([hidden]){margin-top:8px}
+.entry-context,.entry-context-open{font-size:12px;line-height:1.4;margin:5px 0 0;color:#426a55;overflow-wrap:anywhere}
+.entry-context-open{color:#94611f}
+#note-details #context{min-height:44px}
